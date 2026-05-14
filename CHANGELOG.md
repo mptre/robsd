@@ -4,7 +4,7 @@
 
 - canvas: add timeout support to configuration, used to abort steps executing
   longer than the configured timeout.
-  (298ee6d0b458)
+  (298ee6d0b458, 757248c15d84)
   (Anton Lindqvist)
 
 # 21.1.0 - 2026-05-07
