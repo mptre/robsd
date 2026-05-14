@@ -65,6 +65,16 @@ Defaults to
 .Ic yes .
 .It Ic skip No { Do Ar step Dc Ar ... No }
 Steps to skip.
+.It Ic timeout Ar timeout unit
+Abort each step if it has been running for more than
+.Ar timeout .
+The
+.Ar unit
+must be either
+.Ic s , m
+or
+.Ic h .
+Defaults to unlimited.
 .El
 .Sh EXAMPLES
 Example configuration in which the knfmt utility is built from source and
@@ -73,6 +83,7 @@ exercised on multiple projects in parallel.
 canvas-name	"knfmt"
 canvas-dir	"/tmp"
 env		{ "TMPDIR=${tmp-dir}" }
+timeout		1h
 
 step "checkout"	command { "sh" "-x" "checkout.sh" }
 step "build"	command { "sh" "-x" "build.sh" }

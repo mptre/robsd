@@ -20,6 +20,7 @@ static const struct grammar canvas_grammar[] = {
 	{ "canvas-name",	STRING,		config_parse_string,		REQ,		{ NULL } },
 	{ "env",		LIST,		config_parse_list,		0,		{ NULL } },
 	{ "step",		INVALID,	config_parse_canvas_step,	REQ|REP,	{ NULL } },
+	{ "timeout",		INTEGER,	config_parse_timeout,		0,		{ NULL } },
 };
 
 static int

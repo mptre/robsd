@@ -253,15 +253,16 @@ step_fork(struct step_context *c, const char **command, pid_t *out)
 static int
 step_timeout(struct step_context *c)
 {
-	const char *name;
-
-	if (config_get_mode(c->config) != ROBSD_REGRESS)
-		return 0;
-
 	arena_scope(c->arena.scratch, s);
 
-	name = arena_sprintf(&s, "regress-%s-timeout", c->step_name);
-	return config_value(c->config, name, integer, 0);
+	if (config_get_mode(c->config) == ROBSD_REGRESS) {
+		const char *name = arena_sprintf(&s, "regress-%s-timeout", c->step_name);
+		return config_value(c->config, name, integer, 0);
+	} else if (config_get_mode(c->config) == CANVAS) {
+		return config_value(c->config, "timeout", integer, 0);
+	} else {
+		return 0;
+	}
 }
 
 static int
