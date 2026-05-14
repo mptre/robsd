@@ -1,3 +1,12 @@
+# 21.2.0 - YYYY-MM-DD
+
+## News
+
+- canvas: add timeout support to configuration, used to abort steps executing
+  longer than the configured timeout.
+  (298ee6d0b458)
+  (Anton Lindqvist)
+
 # 21.1.0 - 2026-05-07
 
 ## News
