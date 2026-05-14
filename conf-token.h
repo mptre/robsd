@@ -16,8 +16,8 @@ struct arena_scope;
 	/* keywords */							\
 	OP(COMMAND,		"command",	CANVAS)			\
 	OP(ENV,			"env",		ROBSD_REGRESS)		\
-	OP(HOURS,		"h",		ROBSD_REGRESS)		\
-	OP(MINUTES,		"m",		ROBSD_REGRESS)		\
+	OP(HOURS,		"h",		0)			\
+	OP(MINUTES,		"m",		0)			\
 	OP(NO,			"no",		0)			\
 	OP(NO_PARALLEL,		"no-parallel",	ROBSD_REGRESS)		\
 	OP(OBJ,			"obj",		ROBSD_REGRESS)		\

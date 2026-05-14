@@ -125,14 +125,14 @@ if testcase "canvas: timeout"; then
 	cat <<-EOF >"${TSHDIR}/.conf/canvas.conf"
 	canvas-dir "${TSHDIR}"
 	canvas-name "test"
-	timeout 4s
+	timeout 1h
 	step "step" command { "sh" "${TSHDIR}/step.sh" }
 	EOF
 	: >"${TSHDIR}/step.sh"
 
 	robsd_exec -T -E 124 -m canvas -- step >"${TMP1}"
 
-	if ! grep -q 'timeout 4s' "${TMP1}"; then
+	if ! grep -q 'timeout 3600s' "${TMP1}"; then
 		fail - "expected timeout output" <"${TMP1}"
 	fi
 fi
