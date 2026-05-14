@@ -1,6 +1,6 @@
 include ${.CURDIR}/config.mk
 
-VERSION=	21.1.0
+VERSION=	21.2.0rc1
 
 COMPATS+=	compat-pledge.c
 COMPATS+=	compat-strtonum.c
