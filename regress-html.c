@@ -129,7 +129,7 @@ suite_cmp(struct suite *const *a, struct suite *const *b)
 static enum duration_delta
 duration_delta(int64_t a, int64_t b)
 {
-	int64_t threshold_s = 10ll * 60ll;
+	int64_t threshold_s = 10LL * 60LL;
 	int64_t abs, delta;
 
 	delta = a - b;

@@ -384,7 +384,7 @@ stat_time(struct stat_context *c)
 		return 1;
 	}
 
-	c->time = (uint64_t)(ts.tv_sec + ts.tv_nsec / 1000000000);
+	c->time = (uint64_t)(ts.tv_sec + (ts.tv_nsec / 1000000000));
 	return 0;
 }
 
