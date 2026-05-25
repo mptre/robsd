@@ -14,8 +14,12 @@ Checks: |
     -clang-analyzer-optin.performance.Padding,
     -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
     -clang-analyzer-valist.Uninitialized,
+  hicpp-uppercase-literal-suffix,
+  misc-misplaced-const,
   misc-use-internal-linkage,
   performance-*,
   portability-*,
+  readability-math-missing-parentheses,
+  readability-redundant-casting,
 WarningsAsErrors: '*'
 ...
