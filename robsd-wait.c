@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include "libks/arena-vector.h"
+#include "libks/arena.h"
 #include "libks/compiler.h"
 #include "libks/map.h"
 #include "libks/vector.h"
@@ -25,11 +27,23 @@ struct wait_context {
 
 static void	usage(void) __attribute__((noreturn));
 
-static void	context_free(struct wait_context *);
-static void	kqueue_setup(struct wait_context *);
+static void	kqueue_setup(struct wait_context *, struct arena_scope *);
 static int	kqueue_handle_events(struct wait_context *, int);
 static int	parse_pids(struct wait_context *, int, char **);
 static int	pid_count(struct wait_context *);
+
+static void
+context_init(struct wait_context *c)
+{
+	if (MAP_INIT(c->pids))
+		err(1, NULL);
+}
+
+static void
+context_free(struct wait_context *c)
+{
+	MAP_FREE(c->pids);
+}
 
 int
 main(int argc, char *argv[])
@@ -55,6 +69,11 @@ main(int argc, char *argv[])
 	if (argc == 0)
 		usage();
 
+	struct arena *scratch = arena_alloc("scratch");
+	arena_scope(scratch, s);
+
+	context_init(&c);
+
 	if (parse_pids(&c, argc, argv)) {
 		error = 1;
 		goto out;
@@ -66,7 +85,7 @@ main(int argc, char *argv[])
 		error = 1;
 		goto out;
 	}
-	kqueue_setup(&c);
+	kqueue_setup(&c, &s);
 
 	npids = pid_count(&c);
 	nevents = kevent(kq, c.kqueue.changes, npids,
@@ -99,6 +118,7 @@ out:
 	if (kq != -1)
 		close(kq);
 	context_free(&c);
+	arena_free(scratch);
 	return error;
 }
 
@@ -110,30 +130,15 @@ usage(void)
 }
 
 static void
-context_free(struct wait_context *c)
+kqueue_setup(struct wait_context *c, struct arena_scope *s)
 {
-	VECTOR_FREE(c->kqueue.changes);
-	VECTOR_FREE(c->kqueue.events);
-	MAP_FREE(c->pids);
-}
+	size_t npids = (size_t)pid_count(c);
+	ARENA_VECTOR_INIT(s, c->kqueue.changes, npids);
+	ARENA_VECTOR_INIT(s, c->kqueue.events, npids);
 
-static void
-kqueue_setup(struct wait_context *c)
-{
 	MAP_ITERATOR(c->pids) it = {0};
-	int i = 0;
-	size_t npids;
-
-	npids = (size_t)pid_count(c);
-	if (VECTOR_INIT(c->kqueue.changes) ||
-	    VECTOR_RESERVE(c->kqueue.changes, npids))
-		err(1, NULL);
-	if (VECTOR_INIT(c->kqueue.events) ||
-	    VECTOR_RESERVE(c->kqueue.events, npids))
-		err(1, NULL);
-
-	while (MAP_ITERATE(c->pids, &it)) {
-		EV_SET(&c->kqueue.changes[i++],
+	for (int i = 0; MAP_ITERATE(c->pids, &it); i++) {
+		EV_SET(&c->kqueue.changes[i],
 		    UNSAFE_CAST(uintptr_t, *it.val), EVFILT_PROC, EV_ADD,
 		    NOTE_EXIT, 0, NULL);
 	}
@@ -178,8 +183,6 @@ parse_pids(struct wait_context *c, int argc, char **argv)
 	int error = 0;
 	int i;
 
-	if (MAP_INIT(c->pids))
-		err(1, NULL);
 	for (i = 0; i < argc; i++) {
 		const char *errstr;
 		long long val = strtonum(argv[i], 1, INT_MAX, &errstr);

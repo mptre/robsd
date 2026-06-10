@@ -121,8 +121,11 @@ DEPS_robsd-step=	${SRCS_robsd-step:.c=.d}
 PROG_robsd-step=	robsd-step
 
 SRCS_robsd-wait+=	${COMPATS}
+SRCS_robsd-wait+=	libks/arena-vector.c
+SRCS_robsd-wait+=	libks/arena.c
 SRCS_robsd-wait+=	libks/arithmetic.c
 SRCS_robsd-wait+=	libks/map.c
+SRCS_robsd-wait+=	libks/valgrind.c
 SRCS_robsd-wait+=	libks/vector.c
 SRCS_robsd-wait+=	robsd-wait.c
 OBJS_robsd-wait=	${SRCS_robsd-wait:.c=.o}
