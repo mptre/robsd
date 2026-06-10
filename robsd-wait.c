@@ -31,7 +31,7 @@ struct wait_context {
 
 static void	usage(void) __attribute__((noreturn));
 
-static void	kqueue_setup(struct wait_context *, struct arena_scope *);
+static int	kqueue_setup(struct wait_context *, int, struct arena_scope *);
 static int	kqueue_handle_events(struct wait_context *, int);
 static int	parse_pids(struct wait_context *, int, char **);
 
@@ -102,22 +102,14 @@ main(int argc, char *argv[])
 		error = 1;
 		goto out;
 	}
-	kqueue_setup(&c, &s);
-
-	uint32_t npids = pid_count(&c);
-	nevents = kevent(kq, c.kqueue.changes, (int)npids,
-	    c.kqueue.events, (int)npids, NULL);
-	if (nevents == -1) {
-		warn("kevent");
+	if (kqueue_setup(&c, kq, &s)) {
 		error = 1;
 		goto out;
 	}
-	error = kqueue_handle_events(&c, nevents);
-	if (error)
-		goto out;
 
 	while (waitall && pid_count(&c) > 0) {
-		nevents = kevent(kq, NULL, 0, c.kqueue.events, (int)npids, NULL);
+		nevents = kevent(kq, NULL, 0, c.kqueue.events, (int)VECTOR_LENGTH(c.kqueue.events),
+		    NULL);
 		if (nevents == -1) {
 			warn("kevent");
 			error = 1;
@@ -147,17 +139,27 @@ usage(void)
 	exit(1);
 }
 
-static void
-kqueue_setup(struct wait_context *c, struct arena_scope *s)
+static int
+kqueue_setup(struct wait_context *c, int kq, struct arena_scope *s)
 {
-	uint32_t npids = pid_count(c);
-	ARENA_VECTOR_INIT(s, c->kqueue.changes, npids);
-	ARENA_VECTOR_INIT(s, c->kqueue.events, npids);
-
+	ARENA_VECTOR_INIT(s, c->kqueue.changes, VECTOR_LENGTH(c->pids));
 	for (uint64_t i = 0; i < VECTOR_LENGTH(c->pids); i++) {
-		EV_SET(&c->kqueue.changes[i], UNSAFE_CAST(uintptr_t, c->pids[i].pid),
+		struct kevent *kev = ARENA_VECTOR_ALLOC(c->kqueue.changes);
+		EV_SET(kev, UNSAFE_CAST(uintptr_t, c->pids[i].pid),
 		    EVFILT_PROC, EV_ADD, NOTE_EXIT, 0, NULL);
 	}
+
+	ARENA_VECTOR_INIT(s, c->kqueue.events, VECTOR_LENGTH(c->pids));
+	for (uint64_t i = 0; i < VECTOR_LENGTH(c->pids); i++)
+		ARENA_VECTOR_ALLOC(c->kqueue.events);
+
+	int nevents = kevent(kq, c->kqueue.changes, (int)VECTOR_LENGTH(c->pids), c->kqueue.events,
+	    (int)VECTOR_LENGTH(c->pids), NULL);
+	if (nevents == -1) {
+		warn("kevent");
+		return 1;
+	}
+	return kqueue_handle_events(c, nevents);
 }
 
 static int
