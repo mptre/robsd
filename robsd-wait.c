@@ -13,11 +13,15 @@
 #include "libks/arena-vector.h"
 #include "libks/arena.h"
 #include "libks/compiler.h"
-#include "libks/map.h"
 #include "libks/vector.h"
 
+struct process {
+	int pid;
+	int done;
+};
+
 struct wait_context {
-	MAP(int,, int)	pids;
+	VECTOR(struct process) pids;
 
 	struct {
 		VECTOR(struct kevent)	changes;
@@ -32,25 +36,30 @@ static int	kqueue_handle_events(struct wait_context *, int);
 static int	parse_pids(struct wait_context *, int, char **);
 
 static void
-context_init(struct wait_context *c)
+context_init(struct wait_context *c, struct arena_scope *s)
 {
-	if (MAP_INIT(c->pids))
-		err(1, NULL);
+	ARENA_VECTOR_INIT(s, c->pids, 1 << 4);
 }
 
 static void
-context_free(struct wait_context *c)
+process_wait_done(struct process *pids, int pid)
 {
-	MAP_FREE(c->pids);
+	for (uint64_t i = 0; i < VECTOR_LENGTH(pids); i++) {
+		if (pids[i].pid == pid) {
+			pids[i].done = 1;
+			break;
+		}
+	}
 }
 
 static uint32_t
 pid_count(struct wait_context *c)
 {
-	MAP_ITERATOR(c->pids) it = {0};
 	uint32_t npids = 0;
-	while (MAP_ITERATE(c->pids, &it))
-		npids++;
+	for (uint64_t i = 0; i < VECTOR_LENGTH(c->pids); i++) {
+		if (!c->pids[i].done)
+			npids++;
+	}
 	return npids;
 }
 
@@ -58,7 +67,6 @@ int
 main(int argc, char *argv[])
 {
 	struct wait_context c = {0};
-	MAP_ITERATOR(c.pids) it = {0};
 	int waitall = 0;
 	int error = 0;
 	int kq = -1;
@@ -81,7 +89,7 @@ main(int argc, char *argv[])
 	struct arena *scratch = arena_alloc("scratch");
 	arena_scope(scratch, s);
 
-	context_init(&c);
+	context_init(&c, &s);
 
 	if (parse_pids(&c, argc, argv)) {
 		error = 1;
@@ -120,13 +128,14 @@ main(int argc, char *argv[])
 			goto out;
 	}
 
-	while (MAP_ITERATE(c.pids, &it))
-		printf("%d\n", *it.val);
+	for (uint64_t i = 0; i < VECTOR_LENGTH(c.pids); i++) {
+		if (!c.pids[i].done)
+			printf("%d\n", c.pids[i].pid);
+	}
 
 out:
 	if (kq != -1)
 		close(kq);
-	context_free(&c);
 	arena_free(scratch);
 	return error;
 }
@@ -145,11 +154,9 @@ kqueue_setup(struct wait_context *c, struct arena_scope *s)
 	ARENA_VECTOR_INIT(s, c->kqueue.changes, npids);
 	ARENA_VECTOR_INIT(s, c->kqueue.events, npids);
 
-	MAP_ITERATOR(c->pids) it = {0};
-	for (int i = 0; MAP_ITERATE(c->pids, &it); i++) {
-		EV_SET(&c->kqueue.changes[i],
-		    UNSAFE_CAST(uintptr_t, *it.val), EVFILT_PROC, EV_ADD,
-		    NOTE_EXIT, 0, NULL);
+	for (uint64_t i = 0; i < VECTOR_LENGTH(c->pids); i++) {
+		EV_SET(&c->kqueue.changes[i], UNSAFE_CAST(uintptr_t, c->pids[i].pid),
+		    EVFILT_PROC, EV_ADD, NOTE_EXIT, 0, NULL);
 	}
 }
 
@@ -167,13 +174,13 @@ kqueue_handle_events(struct wait_context *c, int nevents)
 		if (kev->flags & EV_ERROR) {
 			int event_errno = (int)kev->data;
 			if (event_errno == ESRCH) { /* process already gone */
-				MAP_REMOVE(c->pids, pid);
+				process_wait_done(c->pids, pid);
 			} else {
 				warnc(event_errno, "kevent");
 				error = 1;
 			}
 		} else if (kev->fflags & NOTE_EXIT) {
-			MAP_REMOVE(c->pids, pid);
+			process_wait_done(c->pids, pid);
 		} else {
 			warnx("unknown kevent: ident %lu, filter %d, "
 			    "flags %x, fflags %x, data %lld",
@@ -197,8 +204,7 @@ parse_pids(struct wait_context *c, int argc, char **argv)
 		long long val = strtonum(argv[i], 1, INT_MAX, &errstr);
 		if (val > 0) {
 			int pid = (int)val;
-			if (MAP_INSERT_VALUE(c->pids, pid, pid) == NULL)
-				err(1, NULL);
+			*ARENA_VECTOR_ALLOC(c->pids) = (struct process){.pid = pid};
 		} else {
 			warnx("%s %s", argv[i], errstr);
 			error = 1;
