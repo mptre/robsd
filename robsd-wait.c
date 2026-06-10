@@ -30,7 +30,6 @@ static void	usage(void) __attribute__((noreturn));
 static void	kqueue_setup(struct wait_context *, struct arena_scope *);
 static int	kqueue_handle_events(struct wait_context *, int);
 static int	parse_pids(struct wait_context *, int, char **);
-static int	pid_count(struct wait_context *);
 
 static void
 context_init(struct wait_context *c)
@@ -45,6 +44,16 @@ context_free(struct wait_context *c)
 	MAP_FREE(c->pids);
 }
 
+static uint32_t
+pid_count(struct wait_context *c)
+{
+	MAP_ITERATOR(c->pids) it = {0};
+	uint32_t npids = 0;
+	while (MAP_ITERATE(c->pids, &it))
+		npids++;
+	return npids;
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -53,7 +62,7 @@ main(int argc, char *argv[])
 	int waitall = 0;
 	int error = 0;
 	int kq = -1;
-	int ch, nevents, npids;
+	int ch, nevents;
 
 	while ((ch = getopt(argc, argv, "a")) != -1) {
 		switch (ch) {
@@ -87,9 +96,9 @@ main(int argc, char *argv[])
 	}
 	kqueue_setup(&c, &s);
 
-	npids = pid_count(&c);
-	nevents = kevent(kq, c.kqueue.changes, npids,
-	    c.kqueue.events, npids, NULL);
+	uint32_t npids = pid_count(&c);
+	nevents = kevent(kq, c.kqueue.changes, (int)npids,
+	    c.kqueue.events, (int)npids, NULL);
 	if (nevents == -1) {
 		warn("kevent");
 		error = 1;
@@ -100,7 +109,7 @@ main(int argc, char *argv[])
 		goto out;
 
 	while (waitall && pid_count(&c) > 0) {
-		nevents = kevent(kq, NULL, 0, c.kqueue.events, npids, NULL);
+		nevents = kevent(kq, NULL, 0, c.kqueue.events, (int)npids, NULL);
 		if (nevents == -1) {
 			warn("kevent");
 			error = 1;
@@ -132,7 +141,7 @@ usage(void)
 static void
 kqueue_setup(struct wait_context *c, struct arena_scope *s)
 {
-	size_t npids = (size_t)pid_count(c);
+	uint32_t npids = pid_count(c);
 	ARENA_VECTOR_INIT(s, c->kqueue.changes, npids);
 	ARENA_VECTOR_INIT(s, c->kqueue.events, npids);
 
@@ -196,17 +205,6 @@ parse_pids(struct wait_context *c, int argc, char **argv)
 		}
 	}
 	return error;
-}
-
-static int
-pid_count(struct wait_context *c)
-{
-	MAP_ITERATOR(c->pids) it = {0};
-	int npids = 0;
-
-	while (MAP_ITERATE(c->pids, &it))
-		npids++;
-	return npids;
 }
 
 #else
