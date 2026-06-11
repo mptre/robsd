@@ -177,7 +177,7 @@ config_parse(struct config *cf)
 int
 config_append_var(struct config *cf, const char *str)
 {
-	char *name, *val;
+	const char *name, *val;
 	size_t namelen;
 
 	arena_scope(cf->arena.scratch, s);
@@ -986,7 +986,7 @@ config_default_build_dir(struct config *cf, const char *name)
 		goto out;
 	}
 	buffer_putc(bf, '\0');
-	nl = strchr(buffer_get_ptr(bf), '\n');
+	nl = strchr(UNSAFE_CAST(char *, buffer_get_ptr(bf)), '\n');
 	if (nl == NULL) {
 		warnx("%s: line not found", path);
 		goto out;
