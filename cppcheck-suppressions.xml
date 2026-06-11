@@ -37,4 +37,11 @@
     <fileName>robsd-step.c</fileName>
     <id>uselessAssignmentPtrArg</id>
   </suppress>
+
+  <!-- robsd-wait.c -->
+  <suppress>
+    <fileName>robsd-wait.c</fileName>
+    <id>unusedFunction</id>
+    <symbolName>process_wait_done</symbolName>
+  </suppress>
 </suppressions>
