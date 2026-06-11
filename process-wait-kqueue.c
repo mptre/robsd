@@ -59,7 +59,7 @@ process_wait_setup(struct process *p, struct arena_scope *s)
 	kq->fd = kqueue();
 	if (kq->fd == -1) {
 		warn("kqueue");
-		return NULL;
+		goto err;
 	}
 
 	VECTOR(struct kevent) changes;
@@ -75,14 +75,21 @@ process_wait_setup(struct process *p, struct arena_scope *s)
 		ARENA_VECTOR_ALLOC(kq->events);
 
 	if (process_wait_core(kq, p, changes, (int)VECTOR_LENGTH(changes)))
-		return NULL;
+		goto err;
 
 	return kq;
+
+err:
+	process_wait_free(kq);
+	return NULL;
 }
 
 void
 process_wait_free(void *opaque)
 {
+	if (opaque == NULL)
+		return;
+
 	struct kqueue *kq = opaque;
 	if (kq->fd != -1)
 		close(kq->fd);

@@ -75,6 +75,7 @@ int
 main(int argc, char *argv[])
 {
 	struct wait_context c = {0};
+	void *wait = NULL;
 	int waitall = 0;
 	int error = 0;
 	int ch;
@@ -104,7 +105,7 @@ main(int argc, char *argv[])
 	}
 
 	uint32_t before = pid_count(&c);
-	void *wait = process_wait_setup(c.pids, &s);
+	wait = process_wait_setup(c.pids, &s);
 	if (wait == NULL) {
 		error = 1;
 		goto out;
@@ -126,6 +127,7 @@ main(int argc, char *argv[])
 	}
 
 out:
+	process_wait_free(wait);
 	arena_free(scratch);
 	return error;
 }
