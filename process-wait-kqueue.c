@@ -85,6 +85,11 @@ err:
 }
 
 void
+process_wait_teardown(void *UNUSED(opaque), struct process *UNUSED(p))
+{
+}
+
+void
 process_wait_free(void *opaque)
 {
 	if (opaque == NULL)

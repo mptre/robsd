@@ -1,5 +1,3 @@
-portable no
-
 # robsd_wait [-- robsd-wait-argument ...]
 robsd_wait() {
 	local _err0=0

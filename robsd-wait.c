@@ -1,5 +1,3 @@
-#ifdef __OpenBSD__
-
 #include "config.h"
 #include <err.h>
 #include <limits.h>
@@ -119,6 +117,8 @@ main(int argc, char *argv[])
 		done = !waitall;
 	}
 
+	process_wait_teardown(wait, c.pids);
+
 	for (uint64_t i = 0; i < VECTOR_LENGTH(c.pids); i++) {
 		if (!c.pids[i].done)
 			printf("%d\n", c.pids[i].pid);
@@ -129,13 +129,3 @@ out:
 	arena_free(scratch);
 	return error;
 }
-
-#else
-
-int
-main(void)
-{
-	return 0;
-}
-
-#endif

@@ -127,6 +127,7 @@ SRCS_robsd-wait+=	libks/arithmetic.c
 SRCS_robsd-wait+=	libks/valgrind.c
 SRCS_robsd-wait+=	libks/vector.c
 SRCS_robsd-wait+=	process-wait-kqueue.c
+SRCS_robsd-wait+=	process-wait-pidfd.c
 SRCS_robsd-wait+=	robsd-wait.c
 OBJS_robsd-wait=	${SRCS_robsd-wait:.c=.o}
 DEPS_robsd-wait=	${SRCS_robsd-wait:.c=.d}
