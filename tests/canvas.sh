@@ -30,7 +30,7 @@ if testcase "basic"; then
 		fail - "expected no steps to be skipped" <"${TMP1}"
 	fi
 
-	_builddir="$(find "${ROBSDDIR}" -type d -mindepth 1 -maxdepth 1)"
+	_builddir="$(find "${ROBSDDIR}" -mindepth 1 -maxdepth 1 -type d)"
 	_steps="$(step_path "${_builddir}")"
 	step_eval -n first "${_steps}"
 	_log="${_builddir}/$(step_value log)"
@@ -52,7 +52,7 @@ if testcase "skip"; then
 		fail - "expected exit zero" <"${TMP1}"
 	fi
 
-	_builddir="$(find "${ROBSDDIR}" -type d -mindepth 1 -maxdepth 1)"
+	_builddir="$(find "${ROBSDDIR}" -mindepth 1 -maxdepth 1 -type d)"
 	_steps="$(step_path "${_builddir}")"
 	step_eval -n first "${_steps}"
 	if [ "$(step_value skip)" -ne 1 ]; then
