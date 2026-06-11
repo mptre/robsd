@@ -124,7 +124,6 @@ SRCS_robsd-wait+=	${COMPATS}
 SRCS_robsd-wait+=	libks/arena-vector.c
 SRCS_robsd-wait+=	libks/arena.c
 SRCS_robsd-wait+=	libks/arithmetic.c
-SRCS_robsd-wait+=	libks/map.c
 SRCS_robsd-wait+=	libks/valgrind.c
 SRCS_robsd-wait+=	libks/vector.c
 SRCS_robsd-wait+=	process-wait-kqueue.c
