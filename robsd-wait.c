@@ -20,10 +20,8 @@ void
 process_wait_done(struct process *pids, int pid)
 {
 	for (uint64_t i = 0; i < VECTOR_LENGTH(pids); i++) {
-		if (pids[i].pid == pid) {
+		if (pids[i].pid == pid)
 			pids[i].done = 1;
-			break;
-		}
 	}
 }
 

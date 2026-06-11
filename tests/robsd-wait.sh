@@ -48,6 +48,12 @@ if testcase "all"; then
 	robsd_wait - -- -a "${_p0}" "${_p1}" "${_p2}" "${_p3}" "${_p4}" </dev/null
 fi
 
+if testcase "repeated"; then
+	env true &
+	_p1="$!"
+	robsd_wait - -- "${_p0}" "${_p0}" </dev/null
+fi
+
 if testcase "process not found"; then
 	robsd_wait - -- 2147483647 </dev/null
 fi
