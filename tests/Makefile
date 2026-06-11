@@ -51,4 +51,4 @@ test: ${TESTS:.sh=.fake}
 .SUFFIXES: .sh .fake
 
 .sh.fake:
-	sh ${.CURDIR}/t.sh ${TESTFLAGS} ${.CURDIR}/util.sh ${.CURDIR}/$<
+	${Q}sh ${.CURDIR}/t.sh ${TESTFLAGS} ${.CURDIR}/util.sh ${.CURDIR}/$<

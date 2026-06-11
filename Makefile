@@ -497,37 +497,37 @@ all: ${PROG_robsd-step}
 all: ${PROG_robsd-wait}
 
 ${PROG_robsd-config}: ${OBJS_robsd-config}
-	${CC} ${DEBUG} -o ${PROG_robsd-config} ${OBJS_robsd-config} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-config} ${OBJS_robsd-config} ${LDFLAGS}
 
 ${PROG_robsd-exec}: ${OBJS_robsd-exec}
-	${CC} ${DEBUG} -o ${PROG_robsd-exec} ${OBJS_robsd-exec} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-exec} ${OBJS_robsd-exec} ${LDFLAGS}
 
 ${PROG_robsd-hook}: ${OBJS_robsd-hook}
-	${CC} ${DEBUG} -o ${PROG_robsd-hook} ${OBJS_robsd-hook} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-hook} ${OBJS_robsd-hook} ${LDFLAGS}
 
 ${PROG_robsd-ls}: ${OBJS_robsd-ls}
-	${CC} ${DEBUG} -o ${PROG_robsd-ls} ${OBJS_robsd-ls} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-ls} ${OBJS_robsd-ls} ${LDFLAGS}
 
 ${PROG_robsd-regress-html}: ${OBJS_robsd-regress-html}
-	${CC} ${DEBUG} -o ${PROG_robsd-regress-html} ${OBJS_robsd-regress-html} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-regress-html} ${OBJS_robsd-regress-html} ${LDFLAGS}
 
 ${PROG_robsd-regress-log}: ${OBJS_robsd-regress-log}
-	${CC} ${DEBUG} -o ${PROG_robsd-regress-log} ${OBJS_robsd-regress-log} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-regress-log} ${OBJS_robsd-regress-log} ${LDFLAGS}
 
 ${PROG_robsd-report}: ${OBJS_robsd-report}
-	${CC} ${DEBUG} -o ${PROG_robsd-report} ${OBJS_robsd-report} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-report} ${OBJS_robsd-report} ${LDFLAGS}
 
 ${PROG_robsd-stat}: ${OBJS_robsd-stat}
-	${CC} ${DEBUG} -o ${PROG_robsd-stat} ${OBJS_robsd-stat} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-stat} ${OBJS_robsd-stat} ${LDFLAGS}
 
 ${PROG_robsd-step}: ${OBJS_robsd-step}
-	${CC} ${DEBUG} -o ${PROG_robsd-step} ${OBJS_robsd-step} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-step} ${OBJS_robsd-step} ${LDFLAGS}
 
 ${PROG_robsd-wait}: ${OBJS_robsd-wait}
-	${CC} ${DEBUG} -o ${PROG_robsd-wait} ${OBJS_robsd-wait} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-wait} ${OBJS_robsd-wait} ${LDFLAGS}
 
 clean:
-	rm -f \
+	@rm -f \
 		${DEPS_robsd-config} ${OBJS_robsd-config} ${PROG_robsd-config} \
 		${DEPS_robsd-exec} ${OBJS_robsd-exec} ${PROG_robsd-exec} \
 		${DEPS_robsd-hook} ${OBJS_robsd-hook} ${PROG_robsd-hook} \
@@ -559,10 +559,10 @@ format:
 fuzz: ${PROG_fuzz-config} ${PROG_fuzz-step}
 
 ${PROG_fuzz-config}: ${OBJS_fuzz-config}
-	${CC} ${DEBUG} -o ${PROG_fuzz-config} ${OBJS_fuzz-config} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_fuzz-config} ${OBJS_fuzz-config} ${LDFLAGS}
 
 ${PROG_fuzz-step}: ${OBJS_fuzz-step}
-	${CC} ${DEBUG} -o ${PROG_fuzz-step} ${OBJS_fuzz-step} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_fuzz-step} ${OBJS_fuzz-step} ${LDFLAGS}
 
 install: all
 	@mkdir -p ${DESTDIR}${BINDIR}
@@ -657,7 +657,7 @@ lint-shellcheck:
 .PHONY: lint-shellcheck
 
 test: all
-	${MAKE} -C ${.CURDIR}/tests \
+	${Q}${MAKE} -C ${.CURDIR}/tests \
 		"EXECDIR=${.CURDIR}" \
 		"ROBSDCONFIG=${.OBJDIR}/${PROG_robsd-config}" \
 		"ROBSDEXEC=${.OBJDIR}/${PROG_robsd-exec}" \
