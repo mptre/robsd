@@ -47,6 +47,9 @@ process_wait_setup(struct process *p, struct arena_scope *s)
 		goto err;
 	}
 
+	for (uint64_t i = 0; i < VECTOR_LENGTH(p); i++)
+		p[i].data.i32 = -1;
+
 	for (uint64_t i = 0; i < VECTOR_LENGTH(p); i++) {
 		int fd = pidfd_open(p[i].pid);
 		if (fd == -1 && errno == ESRCH) {
@@ -74,6 +77,7 @@ process_wait_setup(struct process *p, struct arena_scope *s)
 	return pf;
 
 err:
+	process_wait_teardown(pf, p);
 	process_wait_free(pf);
 	return NULL;
 }
