@@ -1,8 +1,8 @@
 #ifdef __linux__
 
 #include "config.h"
-#include <sys/syscall.h>
 #include <sys/epoll.h>
+#include <sys/syscall.h>
 #include <err.h>
 #include <errno.h>
 #include <stdint.h>
