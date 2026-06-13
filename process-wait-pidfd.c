@@ -52,6 +52,7 @@ process_wait_setup(struct process *p, struct arena_scope *s)
 
 	for (uint64_t i = 0; i < VECTOR_LENGTH(p); i++) {
 		int fd = pidfd_open(p[i].pid);
+		p[i].data.i32 = fd;
 		if (fd == -1 && errno == ESRCH) {
 			process_wait_done(p, p[i].pid);
 		} else if (fd == -1) {
@@ -66,7 +67,6 @@ process_wait_setup(struct process *p, struct arena_scope *s)
 				warn("epoll_ctl");
 				goto err;
 			}
-			p[i].data.i32 = fd;
 		}
 	}
 
@@ -115,8 +115,6 @@ process_wait(void *opaque, struct process *p)
 	}
 	for (int i = 0; i < n; i++) {
 		const struct epoll_event *e = &pf->events[i];
-		if (!(e->events & (EPOLLIN | EPOLLHUP)))
-			continue;
 		int pid = e->data.fd;
 		process_wait_done(p, pid);
 		pidfd_close(p, pid);
