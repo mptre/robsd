@@ -198,6 +198,20 @@ if testcase "unexpected pass"; then
 	EOF
 fi
 
+if testcase "info"; then
+	cat <<-EOF >"${TMP1}"
+	==== info ====
+	./info
+	INFO
+	EOF
+
+	robsd_regress_log - -- -I "${TMP1}" <<-EOF
+	==== info ====
+	./info
+	INFO
+	EOF
+fi
+
 if testcase "no print"; then
 	cat <<-EOF >"${TMP1}"
 	==== t1 ====

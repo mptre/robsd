@@ -15,6 +15,7 @@ static int	isskipped(const char *);
 static int	isfailed(const char *);
 static int	isxfailed(const char *);
 static int	isxpassed(const char *);
+static int	isinfo(const char *);
 static int	isxtrace(const char *);
 
 int
@@ -72,7 +73,8 @@ regress_log_parse_impl(const char *path, struct buffer *scratch,
 		if (((flags & REGRESS_LOG_SKIPPED) && isskipped(line)) ||
 		    ((flags & REGRESS_LOG_FAILED) && isfailed(line)) ||
 		    ((flags & REGRESS_LOG_XFAILED) && isxfailed(line)) ||
-		    ((flags & REGRESS_LOG_XPASSED) && isxpassed(line))) {
+		    ((flags & REGRESS_LOG_XPASSED) && isxpassed(line)) ||
+		    ((flags & REGRESS_LOG_INFO) && isinfo(line))) {
 			int first = nfound == 0 &&
 			    (flags & REGRESS_LOG_NEWLINE) == 0;
 
@@ -223,6 +225,12 @@ static int
 isxpassed(const char *str)
 {
 	return strstr(str, "UNEXPECTED_PASS") != NULL;
+}
+
+static int
+isinfo(const char *str)
+{
+	return strstr(str, "INFO") != NULL;
 }
 
 static int

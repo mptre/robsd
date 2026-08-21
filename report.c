@@ -327,6 +327,24 @@ regress_report_step_log(struct report_context *r, const struct step *step)
 }
 
 static int
+canvas_report_skip_step(struct report_context *r, const struct step *step)
+{
+	arena_scope(r->scratch, s);
+
+	const char *log_path = step_get_log_path(r, step, &s);
+	if (log_path == NULL)
+		return 1;
+
+	int rv = regress_log_parse(log_path, NULL, REGRESS_LOG_INFO | REGRESS_LOG_PEEK);
+	if (rv > 0)
+		return 0;
+	else if (rv < 0)
+		return -1;
+	else
+		return 0;
+}
+
+static int
 canvas_report_step_log(struct report_context *r, const struct step *step)
 {
 	struct buffer *bf;
@@ -339,7 +357,7 @@ canvas_report_step_log(struct report_context *r, const struct step *step)
 		return STEP_LOG_UNHANDLED;
 
 	bf = arena_buffer_alloc(&s, 1 << 8);
-	if (regress_log_parse(log_path, bf, REGRESS_LOG_FAILED) <= 0) {
+	if (regress_log_parse(log_path, bf, REGRESS_LOG_FAILED | REGRESS_LOG_INFO) <= 0) {
 		bf = arena_buffer_read(&s, log_path);
 		if (bf == NULL) {
 			warn("%s", log_path);
@@ -694,8 +712,10 @@ report_skip_step(struct report_context *r, const struct step *step)
 
 	if (r->mode == ROBSD_PORTS)
 		return ports_report_skip_step(r, step);
-	if (r->mode == ROBSD_REGRESS)
+	else if (r->mode == ROBSD_REGRESS)
 		return regress_report_skip_step(r, step);
+	else if (r->mode == CANVAS)
+		return canvas_report_skip_step(r, step);
 
 	name = step_get_field(step, "name")->str;
 	if (strcmp(name, "cvs") == 0)
