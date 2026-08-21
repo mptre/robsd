@@ -7,6 +7,15 @@
   (298ee6d0b458, 757248c15d84)
   (Anton Lindqvist)
 
+- canvas: add linux support.
+  (1d2027c85922)
+  (Anton Lindqvist)
+
+- canvas: add support for INFO markers making it possible to add a step log to
+  the report while exiting zero.
+  (bcf0c1d3b2dd)
+  (Anton Lindqvist)
+
 # 21.1.0 - 2026-05-07
 
 ## News
