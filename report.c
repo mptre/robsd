@@ -341,7 +341,7 @@ canvas_report_skip_step(struct report_context *r, const struct step *step)
 	else if (rv < 0)
 		return -1;
 	else
-		return 0;
+		return 1;
 }
 
 static int

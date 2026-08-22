@@ -497,7 +497,7 @@ if testcase "canvas: basic"; then
 	EOF
 fi
 
-if testcase "canvas: regress log"; then
+if testcase "canvas: failed log"; then
 	{
 		step_serialize -s 1 -n first -l first.log -e 1
 		cat <<-EOF >"${_builddir}/first.log"
@@ -545,7 +545,14 @@ if testcase "canvas: info log"; then
 		INFO
 		EOF
 
-		step_serialize -H -s 2 -n end -d 60
+		step_serialize -H -s 2 -n second -l second.log -e 0
+		cat <<-EOF >"${_builddir}/second.log"
+		==== second ====
+		second must not be included
+		SUCCESS
+		EOF
+
+		step_serialize -H -s 3 -n end -d 60
 	} >"$(step_path "${_builddir}")"
 
 	robsd_report -m canvas - -- "${_builddir}" <<-EOF
