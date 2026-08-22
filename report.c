@@ -335,7 +335,7 @@ canvas_report_skip_step(struct report_context *r, const struct step *step)
 	if (log_path == NULL)
 		return 1;
 
-	int rv = regress_log_parse(log_path, NULL, REGRESS_LOG_INFO | REGRESS_LOG_PEEK);
+	int rv = regress_log_peek(log_path, REGRESS_LOG_INFO);
 	if (rv > 0)
 		return 0;
 	else if (rv < 0)
