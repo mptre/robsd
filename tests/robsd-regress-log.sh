@@ -212,6 +212,16 @@ if testcase "info"; then
 	EOF
 fi
 
+if testcase "info false positive"; then
+	cat <<-EOF >"${TMP1}"
+	==== info ====
+	./info
+	-DDHAVE_EXECINFO_H=1
+	EOF
+
+	robsd_regress_log -e - -- -I "${TMP1}" </dev/null
+fi
+
 if testcase "no print"; then
 	cat <<-EOF >"${TMP1}"
 	==== t1 ====

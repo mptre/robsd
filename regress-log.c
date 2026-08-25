@@ -230,7 +230,7 @@ isxpassed(const char *str)
 static int
 isinfo(const char *str)
 {
-	return strstr(str, "INFO") != NULL;
+	return strcmp(str, "INFO") == 0;
 }
 
 static int
