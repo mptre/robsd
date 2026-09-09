@@ -84,6 +84,17 @@ if testcase "robsd-cross"; then
 	EOF
 fi
 
+if testcase "robsd-ports: timeout"; then
+	echo 'timeout 4s' >> "${TSHDIR}/.conf/robsd-ports.conf"
+	: >"${TSHDIR}/robsd-ports-dpb.sh"
+
+	robsd_exec -T -E 124 -m robsd-ports -- dpb >"${TMP1}"
+
+	if ! grep -q 'timeout 4s' "${TMP1}"; then
+		fail - "expected timeout output" <"${TMP1}"
+	fi
+fi
+
 if testcase "robsd-regress"; then
 	cat <<-'EOF' >"${TSHDIR}/robsd-regress-exec.sh"
 	echo robsd-regress: ${*}

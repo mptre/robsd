@@ -103,6 +103,16 @@ Source directory for the ports tree, defaults to
 .It Ic ports-user Dq Ar user
 The user owning
 .Ic ports-dir .
+.It Ic timeout Ar timeout unit
+Abort each step if it has been running for more than
+.Ar timeout .
+The
+.Ar unit
+must be either
+.Ic s , m
+or
+.Ic h .
+Defaults to unlimited.
 .El
 .Sh FILES
 .Bl -tag -width "/etc/robsd-ports.conf"

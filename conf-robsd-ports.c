@@ -17,6 +17,7 @@ static const struct grammar robsd_ports_grammar[] = {
 	{ "ports-diff",		LIST,		config_parse_glob,	0,	{ NULL } },
 	{ "ports-dir",		STRING,		config_parse_string,	0,	{ "/usr/ports" } },
 	{ "ports-user",		STRING,		config_parse_user,	REQ,	{ NULL } },
+	{ "timeout",		INTEGER,	config_parse_timeout,	0,	{ NULL } },
 };
 
 static struct config_step robsd_ports_steps[] = {
