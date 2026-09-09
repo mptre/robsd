@@ -16,6 +16,11 @@
   (bcf0c1d3b2dd)
   (Anton Lindqvist)
 
+- robsd-ports: add timeout support to configuration, used to abort steps
+  executing longer than the configured timeout.
+  (e0a4d28c7c59)
+  (Anton Lindqvist)
+
 # 21.1.0 - 2026-05-07
 
 ## News
