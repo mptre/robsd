@@ -17,7 +17,6 @@
 #include "mode.h"
 #include "regress-log.h"
 #include "step.h"
-#include "variable-value.h"
 
 #define STEP_LOG_HANDLED	1
 #define STEP_LOG_UNHANDLED	2

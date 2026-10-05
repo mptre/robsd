@@ -7,7 +7,6 @@
 #include "libks/arena.h"
 #include "conf.h"
 #include "invocation.h"
-#include "variable-value.h"
 
 static void	usage(void) __attribute__((noreturn));
 
