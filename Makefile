@@ -145,6 +145,7 @@ SRCS_fuzz-step+=	${COMPATS}
 SRCS_fuzz-step+=	interpolate.c
 SRCS_fuzz-step+=	lexer.c
 SRCS_fuzz-step+=	libks/arena-buffer.c
+SRCS_fuzz-step+=	libks/arithmetic.c
 SRCS_fuzz-step+=	libks/arena.c
 SRCS_fuzz-step+=	libks/buffer.c
 SRCS_fuzz-step+=	libks/fs.c
