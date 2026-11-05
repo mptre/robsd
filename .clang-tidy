@@ -21,5 +21,8 @@ Checks: |
   portability-*,
   readability-math-missing-parentheses,
   readability-redundant-casting,
+CheckOptions:
+  - key: bugprone-reserved-identifier.AllowedIdentifiers
+    value: _GNU_SOURCE
 WarningsAsErrors: '*'
 ...
