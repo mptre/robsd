@@ -41,7 +41,7 @@ void *
 process_wait_setup(struct process *p, struct arena_scope *s)
 {
 	struct pidfd *pf = arena_calloc(s, 1, sizeof(*pf));
-	pf->fd = epoll_create1(0);
+	pf->fd = epoll_create1(EPOLL_CLOEXEC);
 	if (pf->fd == -1) {
 		warn("epoll_create");
 		goto err;
