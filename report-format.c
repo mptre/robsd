@@ -119,11 +119,17 @@ report_format_plain(struct arena *scratch, struct arena_scope *s)
 const char *
 report_format_to_str(Report_Format *format)
 {
-	const char *report = buffer_get_ptr(format->report);
-	size_t report_length = buffer_get_len(format->report);
-	for (; report_length > 0 && report[report_length - 1] == '\n'; report_length--)
+	for (;;) {
+		const char *report = buffer_get_ptr(format->report);
+		size_t report_length = buffer_get_len(format->report);
+		int must_trim = report_length > 0 &&
+		    (report[report_length - 1] == '\n' || report[report_length - 1] == '\0');
+		if (!must_trim)
+			break;
 		buffer_pop(format->report, 1);
+	}
 	buffer_putc(format->report, '\n');
+	buffer_putc(format->report, '\0');
 
 	return buffer_str(format->report);
 }
