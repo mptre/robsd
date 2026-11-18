@@ -60,7 +60,7 @@ robsd_report() {
 	: "${_mode:?}"
 	[ "${1:-}" = "--" ] && shift
 
-	${EXEC:-} "${ROBSDREPORT}" -m "${_mode}" -C "${TSHDIR}/.conf/${_mode}.conf" "$@" \
+	${EXEC:-} "${ROBSDREPORT}" -m "${_mode}" -f plain -C "${TSHDIR}/.conf/${_mode}.conf" "$@" \
 		>"${_stdout}" 2>&1 || _err1="$?"
 	if [ "${_err0}" -ne "${_err1}" ]; then
 		fail - "expected exit ${_err0}, got ${_err1}" <"${_stdout}"
@@ -688,7 +688,7 @@ if testcase "error: missing mode"; then
 fi
 
 if testcase "error: unknown mode"; then
-	if ${EXEC:-} "${ROBSDREPORT}" -m nein /var/empty >"${TMP1}" 2>&1; then
+	if ${EXEC:-} "${ROBSDREPORT}" -m nein -f plain /var/empty >"${TMP1}" 2>&1; then
 		fail - "expected exit non-zero" <"${TMP1}"
 	fi
 	if ! grep -q 'unknown mode' "${TMP1}"; then

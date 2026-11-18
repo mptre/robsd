@@ -922,7 +922,8 @@ report() {
 
 	_report="$(config_value report-path)"
 
-	"${ROBSDREPORT}" -m "${_MODE}" ${ROBSDCONF:+-C ${ROBSDCONF}} "${_builddir}" >"${_report}"
+	"${ROBSDREPORT}" -m "${_MODE}" -f plain ${ROBSDCONF:+-C ${ROBSDCONF}} \
+		"${_builddir}" >"${_report}"
 }
 
 # report_receiver -b build-dir

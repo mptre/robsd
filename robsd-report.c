@@ -2,6 +2,7 @@
 #include <err.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include "libks/arena.h"
 #include "conf.h"
@@ -11,8 +12,17 @@
 static void __attribute__((noreturn))
 usage(void)
 {
-	fprintf(stderr, "usage: robsd-report -m mode path\n");
+	fprintf(stderr, "usage: robsd-report -m mode -f format path\n");
 	exit(1);
+}
+
+static Report_Format *
+create_format(const char *format, struct arena_scope *s)
+{
+	if (format && strcmp(format, "plain") == 0)
+		return report_format_plain(s);
+	else
+		return NULL;
 }
 
 int
@@ -20,6 +30,7 @@ main(int argc, char *argv[])
 {
 	struct config *config = NULL;
 	const char *config_path = NULL;
+	const char *format_type = NULL;
 	const char *mode = NULL;
 	int error = 1;
 	int ch;
@@ -27,10 +38,13 @@ main(int argc, char *argv[])
 	if (pledge("stdio rpath flock", NULL) == -1)
 		err(1, "pledge");
 
-	while ((ch = getopt(argc, argv, "C:m:")) != -1) {
+	while ((ch = getopt(argc, argv, "C:f:m:")) != -1) {
 		switch (ch) {
 		case 'C':
 			config_path = optarg;
+			break;
+		case 'f':
+			format_type = optarg;
 			break;
 		case 'm':
 			mode = optarg;
@@ -46,11 +60,16 @@ main(int argc, char *argv[])
 	arena_scope(eternal, s);
 	struct arena *scratch = arena_alloc("scratch");
 
+	Report_Format *format = create_format(format_type, &s);
+	if (!format) {
+		warnx("%s: unknown format", format_type);
+		goto out;
+	}
+
 	config = config_alloc(mode, config_path, &s, scratch);
 	if (config == NULL || config_parse(config))
 		goto out;
 
-	Report_Format *format = report_format_plain(&s);
 	error = report_generate(config, argv[0], format, scratch);
 	if (!error)
 		printf("%s", report_format_to_str(format));
