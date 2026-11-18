@@ -10,6 +10,7 @@ struct arena_scope;
 	    _table = report_format_table_close(format))
 
 Report_Format *report_format_plain(struct arena *, struct arena_scope *);
+Report_Format *report_format_html(struct arena *, struct arena_scope *);
 const char *report_format_to_str(Report_Format *);
 
 void report_format_prologue(Report_Format *);

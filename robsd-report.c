@@ -21,6 +21,8 @@ create_format(const char *format, struct arena *scratch, struct arena_scope *s)
 {
 	if (format && strcmp(format, "plain") == 0)
 		return report_format_plain(scratch, s);
+	else if (format && strcmp(format, "html") == 0)
+		return report_format_html(scratch, s);
 	else
 		return NULL;
 }

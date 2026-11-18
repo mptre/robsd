@@ -40,10 +40,11 @@ setup() {
 	echo "${_builddir}" >"${TSHDIR}/.running"
 }
 
-# robsd_report -m mode [-e] [-] -- [robsd-step-argument ...]
+# robsd_report -m mode [-e] [-f format] [-] -- [robsd-step-argument ...]
 robsd_report() {
 	local _err0=0
 	local _err1=0
+	local _format="plain"
 	local _mode=""
 	local _stdin="${TSHDIR}/stdin"
 	local _stdout="${TSHDIR}/stdout"
@@ -51,6 +52,7 @@ robsd_report() {
 	while [ $# -gt 0 ]; do
 		case "$1" in
 		-e)	_err0="1";;
+		-f)	shift; _format="$1";;
 		-m)	shift; _mode="$1";;
 		-)	cat >"${_stdin}";;
 		*)	break;;
@@ -60,7 +62,7 @@ robsd_report() {
 	: "${_mode:?}"
 	[ "${1:-}" = "--" ] && shift
 
-	${EXEC:-} "${ROBSDREPORT}" -m "${_mode}" -f plain -C "${TSHDIR}/.conf/${_mode}.conf" "$@" \
+	${EXEC:-} "${ROBSDREPORT}" -m "${_mode}" -f "${_format}" -C "${TSHDIR}/.conf/${_mode}.conf" "$@" \
 		>"${_stdout}" 2>&1 || _err1="$?"
 	if [ "${_err0}" -ne "${_err1}" ]; then
 		fail - "expected exit ${_err0}, got ${_err1}" <"${_stdout}"
@@ -675,6 +677,70 @@ if testcase "sanitize"; then
 
 	comment \x00\r
 	comment
+	EOF
+fi
+
+if testcase "html: basic"; then
+	{
+		step_serialize -s 1 -n ok -l ok.log
+
+		step_serialize -H -s 2 -n error -e 1 -l error.log
+		genlog 2 >"${_builddir}/error.log"
+
+		step_serialize -H -s 3 -n end -d 3661 -a 70
+	} >"$(step_path "${_builddir}")"
+	printf 'comment\n\n' >"${_builddir}/comment"
+
+	robsd_report -m robsd -f html - -- "${_builddir}" <<-EOF
+	<!DOCTYPE html>
+	<html>
+	<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="light dark">
+	<style>
+	body { margin: 0; padding: 8px; -webkit-text-size-adjust: 100% }
+	h3 { margin: 16px 0 4px }
+	table { border-collapse: collapse }
+	td { padding: 0 8px 0 0; vertical-align: top }
+	td:first-child { font-weight: bold }
+	pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; margin: 8px 0 }
+	</style>
+	</head>
+	<body>
+	<h3>stats</h3>
+	<table>
+	<tr><td>Status</td><td>ok</td></tr>
+	<tr><td>Duration</td><td>01:01:01 (+00:01:10)</td></tr>
+	<tr><td>Build</td><td>${_builddir}</td></tr>
+	</table>
+	<h3>comment</h3>
+	<pre>comment</pre>
+	<h3>error</h3>
+	<table>
+	<tr><td>Exit</td><td>1</td></tr>
+	<tr><td>Duration</td><td>00:00:01</td></tr>
+	<tr><td>Log</td><td>error.log</td></tr>
+	</table>
+	<pre>1
+	2</pre>
+	</body>
+	</html>
+	EOF
+fi
+
+if testcase "html: escape"; then
+	{
+		step_serialize -s 1 -n ok -l ok.log
+		: >"${_builddir}/ok.log"
+	} >"$(step_path "${_builddir}")"
+	printf '<a href="x">&</a> \000\r\n' >"${_builddir}/comment"
+
+	robsd_report -m robsd -f html -- "${_builddir}" |
+	sed -n -e '/<h3>comment/,/<\/pre>/p' >"${TMP1}"
+	assert_file - "${TMP1}" <<-EOF
+	<h3>comment</h3>
+	<pre>&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt; \x00</pre>
 	EOF
 fi
 

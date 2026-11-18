@@ -1,5 +1,6 @@
 #include "report-format.h"
 #include <stdarg.h>
+#include <string.h>
 #include "libks/arena-buffer.h"
 #include "libks/arena.h"
 #include "libks/buffer.h"
@@ -112,6 +113,147 @@ report_format_plain(struct arena *scratch, struct arena_scope *s)
 	    .verbatim = plain_verbatim,
 	    .table_close = plain_table_close,
 	    .table_row = plain_table_row,
+	};
+	format->arena.scratch = scratch;
+	return format;
+}
+
+static void
+html_append(Report_Format *format, const char *str, size_t length)
+{
+	for (size_t i = 0; i < length; i++) {
+		char c = str[i];
+		switch (c) {
+		case '&':
+			buffer_printf(format->report, "&amp;");
+			break;
+		case '<':
+			buffer_printf(format->report, "&lt;");
+			break;
+		case '>':
+			buffer_printf(format->report, "&gt;");
+			break;
+		case '"':
+			buffer_printf(format->report, "&quot;");
+			break;
+		case '\0':
+			buffer_printf(format->report, "\\x%02x", (unsigned char)c);
+			break;
+		case '\r':
+			break;
+		default:
+			buffer_putc(format->report, c);
+		}
+	}
+}
+
+static void
+html_append_str(Report_Format *format, const char *str)
+{
+	html_append(format, str, strlen(str));
+}
+
+static void __attribute__((format(printf, 2, 0)))
+html_vprintf(Report_Format *format, const char *fmt, va_list ap)
+{
+	arena_scope(format->arena.scratch, s);
+	struct buffer *append = arena_buffer_alloc(&s, 1 << 8);
+	buffer_vprintf(append, fmt, ap);
+	html_append(format, buffer_get_ptr(append), buffer_get_len(append));
+}
+
+static void
+html_prologue(Report_Format *format)
+{
+	buffer_printf(format->report,
+	    "<!DOCTYPE html>\n"
+	    "<html>\n"
+	    "<head>\n"
+	    "<meta charset=\"utf-8\">\n"
+	    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+	    "<meta name=\"color-scheme\" content=\"light dark\">\n"
+	    "<style>\n"
+	    "body { margin: 0; padding: 8px; -webkit-text-size-adjust: 100%% }\n"
+	    "h3 { margin: 16px 0 4px }\n"
+	    "table { border-collapse: collapse }\n"
+	    "td { padding: 0 8px 0 0; vertical-align: top }\n"
+	    "td:first-child { font-weight: bold }\n"
+	    "pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; margin: 8px 0 }\n"
+	    "</style>\n"
+	    "</head>\n"
+	    "<body>\n");
+}
+
+static void
+html_epilogue(Report_Format *format)
+{
+	buffer_printf(format->report, "</body>\n</html>\n");
+}
+
+static void __attribute__((format(printf, 2, 0)))
+html_subject(Report_Format *UNUSED(format), const char *UNUSED(fmt),
+    va_list UNUSED(ap))
+{
+}
+
+static void
+html_header(Report_Format *format, const char *header)
+{
+	buffer_printf(format->report, "<h3>");
+	html_append_str(format, header);
+	buffer_printf(format->report, "</h3>\n");
+}
+
+static void
+html_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_length)
+{
+	for (; verbatim_length > 0 && verbatim[verbatim_length - 1] == '\n';
+	    verbatim_length--)
+		continue;
+	if (verbatim_length == 0)
+		return;
+
+	buffer_printf(format->report, "<pre>");
+	html_append(format, verbatim, verbatim_length);
+	buffer_printf(format->report, "</pre>\n");
+}
+
+static void
+html_table_open(Report_Format *format)
+{
+	buffer_printf(format->report, "<table>\n");
+}
+
+static void
+html_table_close(Report_Format *format)
+{
+	buffer_printf(format->report, "</table>\n");
+}
+
+static void __attribute__((format(printf, 3, 0)))
+html_table_row(Report_Format *format, const char *key, const char *val, va_list ap)
+{
+	buffer_printf(format->report, "<tr><td>");
+	html_append_str(format, key);
+	buffer_printf(format->report, "</td><td>");
+	html_vprintf(format, val, ap);
+	buffer_printf(format->report, "</td></tr>\n");
+}
+
+Report_Format *
+report_format_html(struct arena *scratch, struct arena_scope *s)
+{
+	Report_Format *format = arena_calloc(s, 1, sizeof(*format));
+	format->report = arena_buffer_alloc(s, 1 << 14);
+	format->callbacks = (Report_Format_Callbacks){
+	    .prologue = html_prologue,
+	    .epilogue = html_epilogue,
+	    .subject = html_subject,
+	    .header = html_header,
+	    .verbatim = html_verbatim,
+	    .table_open = html_table_open,
+	    .table_close = html_table_close,
+	    .table_row = html_table_row,
 	};
 	format->arena.scratch = scratch;
 	return format;
