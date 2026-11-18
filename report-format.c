@@ -1,4 +1,5 @@
 #include "report-format.h"
+#include "config.h"
 #include <stdarg.h>
 #include <string.h>
 #include "libks/arena-buffer.h"
