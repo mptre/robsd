@@ -45,7 +45,10 @@ if testcase "basic"; then
 	cat <<-'EOF' >"${_hook}"
 	if [ "$2" = "end" ]; then
 		if ! [ -e "${1}/report" ]; then
-			echo no report
+			echo missing plain report
+		fi
+		if ! [ -e "${1}/report.html" ]; then
+			echo missing html report
 		fi
 		echo stdout
 		echo stderr 1>&2

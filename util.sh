@@ -909,6 +909,7 @@ purge() {
 # Create and save report.
 report() {
 	local _builddir
+	local _html
 	local _plain
 
 	while [ $# -gt 0 ]; do
@@ -921,9 +922,12 @@ report() {
 	: "${_builddir:?}"
 
 	_plain="$(config_value report-path)"
-
 	"${ROBSDREPORT}" -m "${_MODE}" -f plain ${ROBSDCONF:+-C ${ROBSDCONF}} \
 		"${_builddir}" >"${_plain}"
+
+	_html="$(config_value report-html-path)"
+	"${ROBSDREPORT}" -m "${_MODE}" -f html ${ROBSDCONF:+-C ${ROBSDCONF}} \
+		"${_builddir}" >"${_html}"
 }
 
 # report_receiver -b build-dir
