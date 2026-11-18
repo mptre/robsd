@@ -8,7 +8,8 @@
 typedef struct Report_Format_Callbacks {
 	void (*prologue)(Report_Format *);
 	void (*epilogue)(Report_Format *);
-	void (*subject)(Report_Format *, const char *, va_list);
+	void (*subject)(Report_Format *, const char *, va_list)
+	     __attribute__((format(printf, 2, 0)));
 	void (*header)(Report_Format *, const char *);
 	void (*verbatim)(Report_Format *, const char *, size_t);
 	void (*table_open)(Report_Format *);
