@@ -130,6 +130,7 @@ if testcase "robsd: basic"; then
 	Tags: foo bar
 
 	> comment
+
 	comment
 
 	> error
@@ -658,7 +659,6 @@ if testcase "step log empty"; then
 	Exit: 1
 	Duration: 00:00:01
 	Log: error.log
-
 	EOF
 fi
 
@@ -669,9 +669,10 @@ if testcase "sanitize"; then
 	} >"$(step_path "${_builddir}")"
 	printf 'comment \000\r\ncomment\n\n' >"${_builddir}/comment"
 
-	robsd_report -m robsd -- "${_builddir}" | sed -n -e '/^> comment/,/^$/p' >"${TMP1}"
+	robsd_report -m robsd -- "${_builddir}" | sed -n -e '/^> comment/,$p' >"${TMP1}"
 	assert_file - "${TMP1}" <<-EOF
 	> comment
+
 	comment \x00\r
 	comment
 	EOF

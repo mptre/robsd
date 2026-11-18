@@ -1,0 +1,162 @@
+#include "report-format.h"
+#include <stdarg.h>
+#include "libks/arena-buffer.h"
+#include "libks/arena.h"
+#include "libks/buffer.h"
+#include "libks/compiler.h"
+
+typedef struct Report_Format_Callbacks {
+	void (*printf)(Report_Format *, const char *, va_list);
+	void (*header)(Report_Format *, const char *);
+	void (*verbatim)(Report_Format *, const char *, size_t);
+	void (*table_open)(Report_Format *);
+	void (*table_close)(Report_Format *);
+	void (*table_row)(Report_Format *, const char *, const char *, va_list);
+} Report_Format_Callbacks;
+
+typedef struct Report_Format {
+	struct buffer *report;
+	Report_Format_Callbacks callbacks;
+	struct {
+		struct arena_scope *scope;
+	} arena;
+} Report_Format;
+
+static void __attribute__((format(printf, 2, 0)))
+plain_printf(Report_Format *format, const char *fmt, va_list ap)
+{
+	buffer_vprintf(format->report, fmt, ap);
+}
+
+static int
+plain_has_seperator(const Report_Format *format)
+{
+	const char *report = buffer_get_ptr(format->report);
+	size_t report_length = buffer_get_len(format->report);
+	return report_length > 1 &&
+	    report[report_length - 1] == '\n' && report[report_length - 2] == '\n';
+}
+
+static void
+plain_header(Report_Format *format, const char *header)
+{
+	if (!plain_has_seperator(format))
+		buffer_putc(format->report, '\n');
+	buffer_printf(format->report, "> %s\n", header);
+}
+
+static void
+plain_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_length)
+{
+	if (!plain_has_seperator(format))
+		buffer_putc(format->report, '\n');
+	buffer_puts(format->report, verbatim, verbatim_length);
+	buffer_putc(format->report, '\n');
+}
+
+static void
+plain_table_open(Report_Format *UNUSED(format))
+{
+}
+
+static void
+plain_table_close(Report_Format *format)
+{
+	buffer_putc(format->report, '\n');
+}
+
+static void __attribute__((format(printf, 3, 0)))
+plain_table_row(Report_Format *format, const char *key, const char *val, va_list ap)
+{
+	buffer_printf(format->report, "%s: ", key);
+	buffer_vprintf(format->report, val, ap);
+	buffer_putc(format->report, '\n');
+}
+
+Report_Format *
+report_format_plain(struct arena_scope *s)
+{
+	Report_Format *format = arena_calloc(s, 1, sizeof(*format));
+	format->report = arena_buffer_alloc(s, 1 << 14);
+	format->callbacks = (Report_Format_Callbacks){
+	    .printf = plain_printf,
+	    .header = plain_header,
+	    .verbatim = plain_verbatim,
+	    .table_open = plain_table_open,
+	    .table_close = plain_table_close,
+	    .table_row = plain_table_row,
+	};
+	format->arena.scope = s;
+	return format;
+}
+
+const char *
+report_format_to_str(Report_Format *format)
+{
+	const char *report = buffer_get_ptr(format->report);
+	size_t report_length = buffer_get_len(format->report);
+	for (; report_length > 0 && report[report_length - 1] == '\n'; report_length--)
+		continue;
+
+	struct buffer *sanitized = arena_buffer_alloc(format->arena.scope, report_length);
+	for (size_t i = 0; i < report_length; i++) {
+		char c = report[i];
+		switch (c) {
+		case '\0':
+			buffer_printf(sanitized, "\\x%02x", (unsigned char)c);
+			break;
+		case '\r':
+			buffer_printf(sanitized, "\\r");
+			break;
+		default:
+			buffer_putc(sanitized, c);
+		}
+	}
+	buffer_putc(sanitized, '\n');
+
+	return buffer_str(sanitized);
+}
+
+void
+report_format_printf(Report_Format *format, const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	format->callbacks.printf(format, fmt, ap);
+	va_end(ap);
+}
+
+void
+report_format_header(Report_Format *format, const char *header)
+{
+	format->callbacks.header(format, header);
+}
+
+void
+report_format_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_length)
+{
+	format->callbacks.verbatim(format, verbatim, verbatim_length);
+}
+
+int
+report_format_table_open(Report_Format *format)
+{
+	format->callbacks.table_open(format);
+	return 1;
+}
+
+int
+report_format_table_close(Report_Format *format)
+{
+	format->callbacks.table_close(format);
+	return 0;
+}
+
+void
+report_format_table_row(Report_Format *format, const char *key, const char *val, ...)
+{
+	va_list ap;
+	va_start(ap, val);
+	format->callbacks.table_row(format, key, val, ap);
+	va_end(ap);
+}

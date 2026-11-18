@@ -3,10 +3,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include "libks/arena-buffer.h"
 #include "libks/arena.h"
-#include "libks/buffer.h"
 #include "conf.h"
+#include "report-format.h"
 #include "report.h"
 
 static void	usage(void) __attribute__((noreturn));
@@ -14,8 +13,6 @@ static void	usage(void) __attribute__((noreturn));
 int
 main(int argc, char *argv[])
 {
-	struct arena *eternal, *scratch;
-	struct buffer *bf = NULL;
 	struct config *config = NULL;
 	const char *config_path = NULL;
 	const char *mode = NULL;
@@ -40,20 +37,18 @@ main(int argc, char *argv[])
 	if (argc != 1 || mode == NULL)
 		usage();
 
-	eternal = arena_alloc("eternal");
-	arena_scope(eternal, eternal_scope);
-	scratch = arena_alloc("scratch");
+	struct arena *eternal = arena_alloc("eternal");
+	arena_scope(eternal, s);
+	struct arena *scratch = arena_alloc("scratch");
 
-	config = config_alloc(mode, config_path, &eternal_scope, scratch);
+	config = config_alloc(mode, config_path, &s, scratch);
 	if (config == NULL || config_parse(config))
 		goto out;
 
-	bf = arena_buffer_alloc(&eternal_scope, 1 << 14);
-	error = report_generate(config, argv[0], bf, scratch);
-	if (error)
-		goto out;
-	buffer_putc(bf, '\0');
-	printf("%s", buffer_get_ptr(bf));
+	Report_Format *format = report_format_plain(&s);
+	error = report_generate(config, argv[0], format, scratch);
+	if (!error)
+		printf("%s", report_format_to_str(format));
 
 out:
 	config_free(config);

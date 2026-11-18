@@ -1,0 +1,21 @@
+#include <stddef.h>
+
+typedef struct Report_Format Report_Format;
+struct arena_scope;
+
+#define report_format_table(format)							\
+	for (int _table = report_format_table_open(format);				\
+	    _table;									\
+	    _table = report_format_table_close(format))
+
+Report_Format *report_format_plain(struct arena_scope *);
+const char *report_format_to_str(Report_Format *);
+
+void report_format_printf(Report_Format *, const char *, ...)
+	__attribute__((format(printf, 2, 3)));
+void report_format_header(Report_Format *, const char *);
+void report_format_verbatim(Report_Format *, const char *, size_t);
+int report_format_table_open(Report_Format *);
+int report_format_table_close(Report_Format *);
+void report_format_table_row(Report_Format *, const char *, const char *, ...)
+	__attribute__((format(printf, 3, 4)));

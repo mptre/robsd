@@ -16,6 +16,7 @@
 #include "invocation.h"
 #include "mode.h"
 #include "regress-log.h"
+#include "report-format.h"
 #include "step.h"
 
 #define STEP_LOG_HANDLED	1
@@ -23,15 +24,15 @@
 #define STEP_LOG_ERROR		3
 
 struct report_context {
+	Report_Format		*format;
 	const char		*builddir;
 	const char		*prev_builddir;
 	struct config		*config;
 	struct step_file	*step_file;
-	struct buffer		*out;
-	enum robsd_mode		 mode;
 	struct {
 		struct arena *scratch;
 	} arena;
+	enum robsd_mode		 mode;
 };
 
 static const char	*report_status(struct report_context *,
@@ -66,8 +67,7 @@ format_file(struct report_context *r, const char *path)
 		return 1;
 	}
 	buffer_trim_lines(bf);
-	buffer_puts(r->out, buffer_get_ptr(bf), buffer_get_len(bf));
-	buffer_putc(r->out, '\n');
+	report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
 	return 0;
 }
 
@@ -147,15 +147,12 @@ report_cvs_log(struct report_context *r)
 	};
 	size_t i;
 	const char *tmpdir;
-	int ncvs = 0;
 
 	arena_scope(r->arena.scratch, s);
 
 	tmpdir = config_interpolate_str(r->config, "${tmp-dir}");
 	if (tmpdir == NULL)
 		return STEP_LOG_ERROR;
-
-	buffer_putc(r->out, '\n');
 
 	for (i = 0; i < countof(paths); i++) {
 		struct stat st;
@@ -167,8 +164,6 @@ report_cvs_log(struct report_context *r)
 		path = arena_sprintf(&s, "%s/%s", tmpdir, paths[i].filename);
 		if (stat(path, &st) == 0 && st.st_size == 0)
 			continue;
-		if (ncvs++ > 0)
-			buffer_putc(r->out, '\n');
 		if (format_file(r, path))
 			return STEP_LOG_ERROR;
 	}
@@ -231,7 +226,6 @@ ports_report_step_log(struct report_context *r, const struct step *step)
 		if (tmpdir == NULL)
 			return STEP_LOG_ERROR;
 		path = arena_sprintf(&s, "%s/packages.diff", tmpdir);
-		buffer_putc(r->out, '\n');
 		if (format_file(r, path))
 			return STEP_LOG_ERROR;
 		return STEP_LOG_HANDLED;
@@ -318,8 +312,7 @@ regress_report_step_log(struct report_context *r, const struct step *step)
 		regress_log_flags |= REGRESS_LOG_SKIPPED | REGRESS_LOG_XFAILED;
 	rv = regress_log_parse(log_path, bf, regress_log_flags);
 	if (rv > 0) {
-		buffer_putc(r->out, '\n');
-		buffer_puts(r->out, buffer_get_ptr(bf), buffer_get_len(bf));
+		report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
 		return STEP_LOG_HANDLED;
 	}
 	if (rv < 0)
@@ -365,7 +358,7 @@ canvas_report_step_log(struct report_context *r, const struct step *step)
 			return STEP_LOG_ERROR;
 		}
 	}
-	buffer_printf(r->out, "\n%s", buffer_str(bf));
+	report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
 	return STEP_LOG_HANDLED;
 }
 
@@ -379,7 +372,7 @@ canvas_report_subject(struct report_context *r)
 	canvas_name = config_interpolate_str(r->config, "${canvas-name}");
 	if (canvas_name == NULL)
 		return 1;
-	buffer_printf(r->out, "Subject: %s: %s: %s\n\n",
+	report_format_printf(r->format, "Subject: %s: %s: %s\n",
 	    robsd_mode_str(r->mode), canvas_name, report_status(r, &s));
 	return 0;
 }
@@ -460,7 +453,7 @@ report_subject(struct report_context *r)
 	if (r->mode == ROBSD_CROSS)
 		status_prefix = cross_report_subject(r, &s);
 	status = report_status(r, &s);
-	buffer_printf(r->out, "Subject: %s: %s:%s%s\n\n",
+	report_format_printf(r->format, "Subject: %s: %s:%s%s\n",
 	    mode, hostname, status_prefix, status);
 	return 0;
 }
@@ -516,10 +509,9 @@ report_comment(struct report_context *r)
 		warn("%s", path);
 		return 1;
 	}
-	buffer_printf(r->out, "\n> comment\n");
+	report_format_header(r->format, "comment");
 	buffer_trim_lines(bf);
-	buffer_puts(r->out, buffer_get_ptr(bf), buffer_get_len(bf));
-	buffer_putc(r->out, '\n');
+	report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
 	return 0;
 }
 
@@ -619,7 +611,7 @@ report_stats_sizes(struct report_context *r)
 			continue;
 		}
 
-		str = arena_sprintf(&s, "Size: %s %s (%c%s)",
+		str = arena_sprintf(&s, "%s %s (%c%s)",
 		    entry->basename, format_size(size, &s),
 		    delta < 0 ? '-' : '+', format_size(delta_abs, &s));
 		dst = VECTOR_ALLOC(sizes);
@@ -630,7 +622,7 @@ report_stats_sizes(struct report_context *r)
 
 	VECTOR_SORT(sizes, size_cmp);
 	for (i = 0; i < VECTOR_LENGTH(sizes); i++)
-		buffer_printf(r->out, "%s\n", sizes[i]);
+		report_format_table_row(r->format, "Size", "%s", sizes[i]);
 
 out:
 	invocation_free(is);
@@ -641,28 +633,27 @@ out:
 static int
 report_stats(struct report_context *r)
 {
-	struct buffer *tags;
-	const char *tags_path;
+	arena_scope(r->arena.scratch, s);
 	int error = 0;
 
-	arena_scope(r->arena.scratch, s);
+	report_format_header(r->format, "stats");
+	report_format_table(r->format) {
+		report_format_table_row(r->format, "Status", "%s", report_status(r, &s));
+		report_format_table_row(r->format, "Duration", "%s", report_stats_duration(r, &s));
+		report_format_table_row(r->format, "Build", "%s", r->builddir);
 
-	buffer_printf(r->out, "> stats\n");
-	buffer_printf(r->out, "Status: %s\n", report_status(r, &s));
-	buffer_printf(r->out, "Duration: %s\n", report_stats_duration(r, &s));
-	buffer_printf(r->out, "Build: %s\n", r->builddir);
+		const char *tags_path = config_interpolate_str(r->config, "${tags-path}");
+		if (tags_path == NULL)
+			return 1;
+		struct buffer *tags = arena_buffer_read(&s, tags_path);
+		if (tags) {
+			buffer_trim_lines(tags);
+			report_format_table_row(r->format, "Tags", "%s", buffer_str(tags));
+		}
 
-	tags_path = config_interpolate_str(r->config, "${tags-path}");
-	if (tags_path == NULL)
-		return 1;
-	tags = arena_buffer_read(&s, tags_path);
-	if (tags != NULL) {
-		buffer_printf(r->out, "Tags: ");
-		buffer_puts(r->out, buffer_get_ptr(tags), buffer_get_len(tags));
+		if (r->mode == ROBSD)
+			error = report_stats_sizes(r);
 	}
-
-	if (r->mode == ROBSD)
-		error = report_stats_sizes(r);
 
 	return error;
 }
@@ -760,9 +751,7 @@ report_step_log(struct report_context *r, const struct step *step)
 		return 1;
 	}
 	str = last_lines(buffer_get_ptr(bf), buffer_get_len(bf), &len, 10);
-	buffer_printf(r->out, "\n%.*s", (int)len, str);
-	if (len > 0 && str[len - 1] != '\n')
-		buffer_putc(r->out, '\n');
+	report_format_verbatim(r->format, str, len);
 
 	return 0;
 }
@@ -793,59 +782,24 @@ report_steps(struct report_context *r)
 			}
 		}
 
-		buffer_printf(r->out, "\n> %s\n",
-		    step_get_field(step, "name")->str);
+		report_format_header(r->format, step_get_field(step, "name")->str);
+		report_format_table(r->format) {
+			report_format_table_row(r->format, "Exit", "%d",
+			    (int)step_get_field(step, "exit")->integer);
 
-		buffer_printf(r->out, "Exit: %d\n",
-		    (int)step_get_field(step, "exit")->integer);
+			int64_t duration = step_get_field(step, "duration")->integer;
+			int64_t delta = step_get_field(step, "delta")->integer;
+			report_format_table_row(r->format, "Duration", "%s",
+			    format_duration_and_delta(duration, delta, 0, &s));
 
-		int64_t duration = step_get_field(step, "duration")->integer;
-		int64_t delta = step_get_field(step, "delta")->integer;
-		buffer_printf(r->out, "Duration: %s\n",
-		    format_duration_and_delta(duration, delta, 0, &s));
-
-		buffer_printf(r->out, "Log: %s\n",
-		    step_get_field(step, "log")->str);
+			report_format_table_row(r->format, "Log", "%s",
+			    step_get_field(step, "log")->str);
+		}
 
 		if (report_step_log(r, step))
 			return 1;
 	}
 
-	return 0;
-}
-
-static int
-report_sanitize(struct report_context *r)
-{
-	struct buffer *bf;
-	const char *str;
-	size_t i, len;
-
-	arena_scope(r->arena.scratch, s);
-
-	len = buffer_get_len(r->out);
-	str = buffer_get_ptr(r->out);
-	bf = arena_buffer_alloc(&s, len);
-	if (bf == NULL)
-		err(1, NULL);
-
-	for (i = 0; i < len; i++) {
-		char c = str[i];
-
-		switch (str[i]) {
-		case '\0':
-			buffer_printf(bf, "\\x%02x", (unsigned char)c);
-			break;
-		case '\r':
-			buffer_printf(bf, "\\r");
-			break;
-		default:
-			buffer_putc(bf, c);
-		}
-	}
-
-	buffer_reset(r->out);
-	buffer_puts(r->out, buffer_get_ptr(bf), buffer_get_len(bf));
 	return 0;
 }
 
@@ -856,7 +810,7 @@ report_context_free(struct report_context *r)
 }
 
 int
-report_generate(struct config *config, const char *builddir, struct buffer *out,
+report_generate(struct config *config, const char *builddir, Report_Format *format,
     struct arena *arena)
 {
 	struct report_context r = {0};
@@ -874,19 +828,18 @@ report_generate(struct config *config, const char *builddir, struct buffer *out,
 
 	mode = config_get_mode(config);
 	r = (struct report_context){
-	    .arena.scratch	= arena,
+	    .format		= format,
 	    .builddir		= builddir,
 	    .prev_builddir	= previous_builddir(config, builddir, &s),
 	    .config		= config,
 	    .step_file		= step_file,
-	    .out		= out,
 	    .mode		= mode,
+	    .arena.scratch	= arena,
 	};
 	error = report_subject(&r) ||
 	    report_stats(&r) ||
 	    report_comment(&r) ||
-	    report_steps(&r) ||
-	    report_sanitize(&r);
+	    report_steps(&r);
 
 out:
 	report_context_free(&r);
