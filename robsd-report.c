@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include "libks/arena-buffer.h"
 #include "libks/arena.h"
 #include "libks/buffer.h"
 #include "conf.h"
@@ -47,10 +48,7 @@ main(int argc, char *argv[])
 	if (config == NULL || config_parse(config))
 		goto out;
 
-	bf = buffer_alloc(1 << 14);
-	if (bf == NULL)
-		goto out;
-
+	bf = arena_buffer_alloc(&eternal_scope, 1 << 14);
 	error = report_generate(config, argv[0], bf);
 	if (error)
 		goto out;
@@ -58,7 +56,6 @@ main(int argc, char *argv[])
 	printf("%s", buffer_get_ptr(bf));
 
 out:
-	buffer_free(bf);
 	config_free(config);
 	arena_free(scratch);
 	arena_free(eternal);
