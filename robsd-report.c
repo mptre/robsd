@@ -8,7 +8,12 @@
 #include "report-format.h"
 #include "report.h"
 
-static void	usage(void) __attribute__((noreturn));
+static void __attribute__((noreturn))
+usage(void)
+{
+	fprintf(stderr, "usage: robsd-report -m mode path\n");
+	exit(1);
+}
 
 int
 main(int argc, char *argv[])
@@ -55,11 +60,4 @@ out:
 	arena_free(scratch);
 	arena_free(eternal);
 	return error;
-}
-
-static void
-usage(void)
-{
-	fprintf(stderr, "usage: robsd-report -m mode path\n");
-	exit(1);
 }
