@@ -21,6 +21,10 @@
   (e0a4d28c7c59)
   (Anton Lindqvist)
 
+- Include HTML representation of summary report delivered as a mail.
+  (5ecd34e1bd12, 3031ff6e736f, c3d24521c6d0)
+  (Anton Lindqvist)
+
 # 21.1.0 - 2026-05-07
 
 ## News
