@@ -930,6 +930,52 @@ report() {
 		"${_builddir}" >"${_html}"
 }
 
+# report_mail
+#
+# Write multipart report mail to stdout, consisting of the plain and html report.
+report_mail() {
+	local _boundary
+	local _html
+	local _plain
+
+	_plain="$(config_value report-path)"
+	_html="$(config_value report-html-path)"
+	_boundary="robsd-$(date +%s)-$$"
+
+	# Headers emitted by robsd-report, everything before the first blank line.
+	sed -n -e '/^$/q' -e p "${_plain}"
+	cat <<-EOF
+	MIME-Version: 1.0
+	Content-Type: multipart/alternative; boundary="${_boundary}"
+	EOF
+
+	# Plain part.
+	cat <<-EOF
+
+	--${_boundary}
+	Content-Type: text/plain; charset=utf-8
+	Content-Transfer-Encoding: 8bit
+
+	EOF
+	sed -e '1,/^$/d' "${_plain}"
+
+	# HTML part.
+	cat <<-EOF
+
+	--${_boundary}
+	Content-Type: text/html; charset=utf-8
+	Content-Transfer-Encoding: 8bit
+
+	EOF
+	cat "${_html}"
+
+	# Trailer.
+	cat <<-EOF
+
+	--${_boundary}--
+	EOF
+}
+
 # report_receiver -b build-dir
 #
 # Get report mail receiver.
@@ -1482,7 +1528,7 @@ trap_exit() {
 		if report -b "${_builddir}" &&
 		   [ "${DETACH}" -ne 0 ]; then
 			_receiver="$(report_receiver -b "${_builddir}")"
-			sendmail "${_receiver}" <"$(config_value report-path)"
+			report_mail | sendmail "${_receiver}"
 		fi
 	fi
 

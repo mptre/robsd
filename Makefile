@@ -461,6 +461,7 @@ SHLINT+=	tests/lock-acquire.sh
 SHLINT+=	tests/log-id.sh
 SHLINT+=	tests/purge.sh
 SHLINT+=	tests/regress-failed.sh
+SHLINT+=	tests/report-mail.sh
 SHLINT+=	tests/report-receiver.sh
 SHLINT+=	tests/robsd-clean.sh
 SHLINT+=	tests/robsd-config.sh
