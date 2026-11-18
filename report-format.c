@@ -21,15 +21,42 @@ typedef struct Report_Format {
 	struct buffer *report;
 	Report_Format_Callbacks callbacks;
 	struct {
-		struct arena_scope *scope;
+		struct arena *scratch;
 	} arena;
 } Report_Format;
+
+static void
+plain_append(Report_Format *format, const char *str, size_t length)
+{
+	for (size_t i = 0; i < length; i++) {
+		char c = str[i];
+		switch (c) {
+		case '\0':
+			buffer_printf(format->report, "\\x%02x", (unsigned char)c);
+			break;
+		case '\r':
+			buffer_printf(format->report, "\\r");
+			break;
+		default:
+			buffer_putc(format->report, c);
+		}
+	}
+}
+
+static void __attribute__((format(printf, 2, 0)))
+plain_vprintf(Report_Format *format, const char *fmt, va_list ap)
+{
+	arena_scope(format->arena.scratch, s);
+	struct buffer *append = arena_buffer_alloc(&s, 1 << 8);
+	buffer_vprintf(append, fmt, ap);
+	plain_append(format, buffer_get_ptr(append), buffer_get_len(append));
+}
 
 static void __attribute__((format(printf, 2, 0)))
 plain_subject(Report_Format *format, const char *fmt, va_list ap)
 {
 	buffer_printf(format->report, "Subject: ");
-	buffer_vprintf(format->report, fmt, ap);
+	plain_vprintf(format, fmt, ap);
 	buffer_putc(format->report, '\n');
 }
 
@@ -55,7 +82,7 @@ plain_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_leng
 {
 	if (!plain_has_seperator(format))
 		buffer_putc(format->report, '\n');
-	buffer_puts(format->report, verbatim, verbatim_length);
+	plain_append(format, verbatim, verbatim_length);
 	buffer_putc(format->report, '\n');
 }
 
@@ -69,12 +96,12 @@ static void __attribute__((format(printf, 3, 0)))
 plain_table_row(Report_Format *format, const char *key, const char *val, va_list ap)
 {
 	buffer_printf(format->report, "%s: ", key);
-	buffer_vprintf(format->report, val, ap);
+	plain_vprintf(format, val, ap);
 	buffer_putc(format->report, '\n');
 }
 
 Report_Format *
-report_format_plain(struct arena_scope *s)
+report_format_plain(struct arena *scratch, struct arena_scope *s)
 {
 	Report_Format *format = arena_calloc(s, 1, sizeof(*format));
 	format->report = arena_buffer_alloc(s, 1 << 14);
@@ -85,7 +112,7 @@ report_format_plain(struct arena_scope *s)
 	    .table_close = plain_table_close,
 	    .table_row = plain_table_row,
 	};
-	format->arena.scope = s;
+	format->arena.scratch = scratch;
 	return format;
 }
 
@@ -95,25 +122,10 @@ report_format_to_str(Report_Format *format)
 	const char *report = buffer_get_ptr(format->report);
 	size_t report_length = buffer_get_len(format->report);
 	for (; report_length > 0 && report[report_length - 1] == '\n'; report_length--)
-		continue;
+		buffer_pop(format->report, 1);
+	buffer_putc(format->report, '\n');
 
-	struct buffer *sanitized = arena_buffer_alloc(format->arena.scope, report_length);
-	for (size_t i = 0; i < report_length; i++) {
-		char c = report[i];
-		switch (c) {
-		case '\0':
-			buffer_printf(sanitized, "\\x%02x", (unsigned char)c);
-			break;
-		case '\r':
-			buffer_printf(sanitized, "\\r");
-			break;
-		default:
-			buffer_putc(sanitized, c);
-		}
-	}
-	buffer_putc(sanitized, '\n');
-
-	return buffer_str(sanitized);
+	return buffer_str(format->report);
 }
 
 void

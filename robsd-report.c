@@ -17,10 +17,10 @@ usage(void)
 }
 
 static Report_Format *
-create_format(const char *format, struct arena_scope *s)
+create_format(const char *format, struct arena *scratch, struct arena_scope *s)
 {
 	if (format && strcmp(format, "plain") == 0)
-		return report_format_plain(s);
+		return report_format_plain(scratch, s);
 	else
 		return NULL;
 }
@@ -60,7 +60,7 @@ main(int argc, char *argv[])
 	arena_scope(eternal, s);
 	struct arena *scratch = arena_alloc("scratch");
 
-	Report_Format *format = create_format(format_type, &s);
+	Report_Format *format = create_format(format_type, scratch, &s);
 	if (!format) {
 		warnx("%s: unknown format", format_type);
 		goto out;
