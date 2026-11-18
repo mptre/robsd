@@ -1,11 +1,16 @@
 #include <stddef.h>
+#include <stdint.h>
 
 typedef struct Report_Format Report_Format;
 struct arena;
 struct arena_scope;
 
-#define report_format_section(format, name)						\
-	for (int _section = report_format_section_open((format), (name));		\
+enum {
+	Report_Format_Color_Red = UINT32_C(1 << 0),
+};
+
+#define report_format_section(format, name, flags)					\
+	for (int _section = report_format_section_open((format), (name), (flags));	\
 	    _section;									\
 	    _section = report_format_section_close(format))
 
@@ -22,7 +27,7 @@ void report_format_prologue(Report_Format *);
 void report_format_epilogue(Report_Format *);
 void report_format_subject(Report_Format *, const char *, ...)
 	__attribute__((format(printf, 2, 3)));
-int report_format_section_open(Report_Format *, const char *);
+int report_format_section_open(Report_Format *, const char *, uint32_t);
 int report_format_section_close(Report_Format *);
 void report_format_verbatim(Report_Format *, const char *, size_t);
 int report_format_table_open(Report_Format *);

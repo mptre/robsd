@@ -509,7 +509,7 @@ report_comment(struct report_context *r)
 		warn("%s", path);
 		return 1;
 	}
-	report_format_section(r->format, "comment") {
+	report_format_section(r->format, "comment", 0) {
 		buffer_trim_lines(bf);
 		report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
 	}
@@ -637,7 +637,7 @@ report_stats(struct report_context *r)
 	arena_scope(r->arena.scratch, s);
 	int error = 0;
 
-	report_format_section(r->format, "stats") {
+	report_format_section(r->format, "stats", 0) {
 		report_format_table(r->format) {
 			report_format_table_row(r->format, "Status", "%s", report_status(r, &s));
 			report_format_table_row(r->format, "Duration", "%s",
@@ -786,7 +786,8 @@ report_steps(struct report_context *r)
 		}
 
 		int error = 0;
-		report_format_section(r->format, step_get_field(step, "name")->str) {
+		report_format_section(r->format, step_get_field(step, "name")->str,
+		    exit_code != 0 ? Report_Format_Color_Red : 0) {
 			report_format_table(r->format) {
 				report_format_table_row(r->format, "Exit", "%d",
 				    (int)step_get_field(step, "exit")->integer);

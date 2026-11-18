@@ -701,6 +701,7 @@ if testcase "html: basic"; then
 	<style>
 	body { margin: 0; padding: 8px; -webkit-text-size-adjust: 100% }
 	summary { font-weight: bold; font-size: 1.17em; margin: 16px 0 4px }
+	summary.red { color: red }
 	table { border-collapse: collapse }
 	td { padding: 0 8px 0 0; vertical-align: top }
 	td:first-child { font-weight: bold }
@@ -721,7 +722,7 @@ if testcase "html: basic"; then
 	<pre>comment</pre>
 	</details>
 	<details open>
-	<summary>error</summary>
+	<summary class="red">error</summary>
 	<table>
 	<tr><td>Exit</td><td>1</td></tr>
 	<tr><td>Duration</td><td>00:00:01</td></tr>

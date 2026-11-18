@@ -11,7 +11,7 @@ typedef struct Report_Format_Callbacks {
 	void (*epilogue)(Report_Format *);
 	void (*subject)(Report_Format *, const char *, va_list)
 	     __attribute__((format(printf, 2, 0)));
-	void (*section_open)(Report_Format *, const char *);
+	void (*section_open)(Report_Format *, const char *, uint32_t);
 	void (*section_close)(Report_Format *);
 	void (*verbatim)(Report_Format *, const char *, size_t);
 	void (*table_open)(Report_Format *);
@@ -73,7 +73,7 @@ plain_has_seperator(const Report_Format *format)
 }
 
 static void
-plain_section_open(Report_Format *format, const char *header)
+plain_section_open(Report_Format *format, const char *header, uint32_t UNUSED(flags))
 {
 	if (!plain_has_seperator(format))
 		buffer_putc(format->report, '\n');
@@ -176,6 +176,7 @@ html_prologue(Report_Format *format)
 	    "<style>\n"
 	    "body { margin: 0; padding: 8px; -webkit-text-size-adjust: 100%% }\n"
 	    "summary { font-weight: bold; font-size: 1.17em; margin: 16px 0 4px }\n"
+	    "summary.red { color: red }\n"
 	    "table { border-collapse: collapse }\n"
 	    "td { padding: 0 8px 0 0; vertical-align: top }\n"
 	    "td:first-child { font-weight: bold }\n"
@@ -198,9 +199,10 @@ html_subject(Report_Format *UNUSED(format), const char *UNUSED(fmt),
 }
 
 static void
-html_section_open(Report_Format *format, const char *name)
+html_section_open(Report_Format *format, const char *name, uint32_t flags)
 {
-	buffer_printf(format->report, "<details open>\n<summary>");
+	buffer_printf(format->report, "<details open>\n<summary%s>",
+	    (flags & Report_Format_Color_Red) ? " class=\"red\"" : "");
 	html_append_str(format, name);
 	buffer_printf(format->report, "</summary>\n");
 }
@@ -309,9 +311,9 @@ report_format_subject(Report_Format *format, const char *fmt, ...)
 }
 
 int
-report_format_section_open(Report_Format *format, const char *name)
+report_format_section_open(Report_Format *format, const char *name, uint32_t flags)
 {
-	format->callbacks.section_open(format, name);
+	format->callbacks.section_open(format, name, flags);
 	return 1;
 }
 
