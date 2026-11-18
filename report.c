@@ -372,7 +372,7 @@ canvas_report_subject(struct report_context *r)
 	canvas_name = config_interpolate_str(r->config, "${canvas-name}");
 	if (canvas_name == NULL)
 		return 1;
-	report_format_printf(r->format, "Subject: %s: %s: %s\n",
+	report_format_subject(r->format, "%s: %s: %s",
 	    robsd_mode_str(r->mode), canvas_name, report_status(r, &s));
 	return 0;
 }
@@ -453,7 +453,7 @@ report_subject(struct report_context *r)
 	if (r->mode == ROBSD_CROSS)
 		status_prefix = cross_report_subject(r, &s);
 	status = report_status(r, &s);
-	report_format_printf(r->format, "Subject: %s: %s:%s%s\n",
+	report_format_subject(r->format, "%s: %s:%s%s",
 	    mode, hostname, status_prefix, status);
 	return 0;
 }

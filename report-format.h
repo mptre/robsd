@@ -11,7 +11,7 @@ struct arena_scope;
 Report_Format *report_format_plain(struct arena_scope *);
 const char *report_format_to_str(Report_Format *);
 
-void report_format_printf(Report_Format *, const char *, ...)
+void report_format_subject(Report_Format *, const char *, ...)
 	__attribute__((format(printf, 2, 3)));
 void report_format_header(Report_Format *, const char *);
 void report_format_verbatim(Report_Format *, const char *, size_t);

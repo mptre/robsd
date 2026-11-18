@@ -6,8 +6,7 @@
 #include "libks/compiler.h"
 
 typedef struct Report_Format_Callbacks {
-	void (*printf)(Report_Format *, const char *, va_list)
-	     __attribute__((format(printf, 2, 0)));
+	void (*subject)(Report_Format *, const char *, va_list);
 	void (*header)(Report_Format *, const char *);
 	void (*verbatim)(Report_Format *, const char *, size_t);
 	void (*table_open)(Report_Format *);
@@ -25,9 +24,11 @@ typedef struct Report_Format {
 } Report_Format;
 
 static void __attribute__((format(printf, 2, 0)))
-plain_printf(Report_Format *format, const char *fmt, va_list ap)
+plain_subject(Report_Format *format, const char *fmt, va_list ap)
 {
+	buffer_printf(format->report, "Subject: ");
 	buffer_vprintf(format->report, fmt, ap);
+	buffer_putc(format->report, '\n');
 }
 
 static int
@@ -81,7 +82,7 @@ report_format_plain(struct arena_scope *s)
 	Report_Format *format = arena_calloc(s, 1, sizeof(*format));
 	format->report = arena_buffer_alloc(s, 1 << 14);
 	format->callbacks = (Report_Format_Callbacks){
-	    .printf = plain_printf,
+	    .subject = plain_subject,
 	    .header = plain_header,
 	    .verbatim = plain_verbatim,
 	    .table_open = plain_table_open,
@@ -120,11 +121,11 @@ report_format_to_str(Report_Format *format)
 }
 
 void
-report_format_printf(Report_Format *format, const char *fmt, ...)
+report_format_subject(Report_Format *format, const char *fmt, ...)
 {
 	va_list ap;
 	va_start(ap, fmt);
-	format->callbacks.printf(format, fmt, ap);
+	format->callbacks.subject(format, fmt, ap);
 	va_end(ap);
 }
 
