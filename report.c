@@ -826,6 +826,7 @@ report_generate(struct config *config, const char *builddir, Report_Format *form
 	if (step_file == NULL)
 		goto out;
 
+	report_format_prologue(format);
 	mode = config_get_mode(config);
 	r = (struct report_context){
 	    .format		= format,
@@ -840,6 +841,7 @@ report_generate(struct config *config, const char *builddir, Report_Format *form
 	    report_stats(&r) ||
 	    report_comment(&r) ||
 	    report_steps(&r);
+	report_format_epilogue(format);
 
 out:
 	report_context_free(&r);

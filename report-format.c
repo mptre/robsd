@@ -6,6 +6,8 @@
 #include "libks/compiler.h"
 
 typedef struct Report_Format_Callbacks {
+	void (*prologue)(Report_Format *);
+	void (*epilogue)(Report_Format *);
 	void (*subject)(Report_Format *, const char *, va_list);
 	void (*header)(Report_Format *, const char *);
 	void (*verbatim)(Report_Format *, const char *, size_t);
@@ -58,11 +60,6 @@ plain_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_leng
 }
 
 static void
-plain_table_open(Report_Format *UNUSED(format))
-{
-}
-
-static void
 plain_table_close(Report_Format *format)
 {
 	buffer_putc(format->report, '\n');
@@ -85,7 +82,6 @@ report_format_plain(struct arena_scope *s)
 	    .subject = plain_subject,
 	    .header = plain_header,
 	    .verbatim = plain_verbatim,
-	    .table_open = plain_table_open,
 	    .table_close = plain_table_close,
 	    .table_row = plain_table_row,
 	};
@@ -121,6 +117,20 @@ report_format_to_str(Report_Format *format)
 }
 
 void
+report_format_prologue(Report_Format *format)
+{
+	if (format->callbacks.prologue)
+		format->callbacks.prologue(format);
+}
+
+void
+report_format_epilogue(Report_Format *format)
+{
+	if (format->callbacks.epilogue)
+		format->callbacks.epilogue(format);
+}
+
+void
 report_format_subject(Report_Format *format, const char *fmt, ...)
 {
 	va_list ap;
@@ -144,7 +154,8 @@ report_format_verbatim(Report_Format *format, const char *verbatim, size_t verba
 int
 report_format_table_open(Report_Format *format)
 {
-	format->callbacks.table_open(format);
+	if (format->callbacks.table_open)
+		format->callbacks.table_open(format);
 	return 1;
 }
 
