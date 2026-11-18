@@ -700,7 +700,7 @@ if testcase "html: basic"; then
 	<meta name="color-scheme" content="light dark">
 	<style>
 	body { margin: 0; padding: 8px; -webkit-text-size-adjust: 100% }
-	h3 { margin: 16px 0 4px }
+	summary { font-weight: bold; font-size: 1.17em; margin: 16px 0 4px }
 	table { border-collapse: collapse }
 	td { padding: 0 8px 0 0; vertical-align: top }
 	td:first-child { font-weight: bold }
@@ -708,15 +708,20 @@ if testcase "html: basic"; then
 	</style>
 	</head>
 	<body>
-	<h3>stats</h3>
+	<details open>
+	<summary>stats</summary>
 	<table>
 	<tr><td>Status</td><td>ok</td></tr>
 	<tr><td>Duration</td><td>01:01:01 (+00:01:10)</td></tr>
 	<tr><td>Build</td><td>${_builddir}</td></tr>
 	</table>
-	<h3>comment</h3>
+	</details>
+	<details open>
+	<summary>comment</summary>
 	<pre>comment</pre>
-	<h3>error</h3>
+	</details>
+	<details open>
+	<summary>error</summary>
 	<table>
 	<tr><td>Exit</td><td>1</td></tr>
 	<tr><td>Duration</td><td>00:00:01</td></tr>
@@ -724,6 +729,7 @@ if testcase "html: basic"; then
 	</table>
 	<pre>1
 	2</pre>
+	</details>
 	</body>
 	</html>
 	EOF
@@ -737,9 +743,9 @@ if testcase "html: escape"; then
 	printf '<a href="x">&</a> \000\r\n' >"${_builddir}/comment"
 
 	robsd_report -m robsd -f html -- "${_builddir}" |
-	sed -n -e '/<h3>comment/,/<\/pre>/p' >"${TMP1}"
+	sed -n -e '/<summary>comment/,/<\/pre>/p' >"${TMP1}"
 	assert_file - "${TMP1}" <<-EOF
-	<h3>comment</h3>
+	<summary>comment</summary>
 	<pre>&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt; \x00</pre>
 	EOF
 fi

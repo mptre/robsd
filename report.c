@@ -509,9 +509,10 @@ report_comment(struct report_context *r)
 		warn("%s", path);
 		return 1;
 	}
-	report_format_header(r->format, "comment");
-	buffer_trim_lines(bf);
-	report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
+	report_format_section(r->format, "comment") {
+		buffer_trim_lines(bf);
+		report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
+	}
 	return 0;
 }
 
@@ -636,23 +637,25 @@ report_stats(struct report_context *r)
 	arena_scope(r->arena.scratch, s);
 	int error = 0;
 
-	report_format_header(r->format, "stats");
-	report_format_table(r->format) {
-		report_format_table_row(r->format, "Status", "%s", report_status(r, &s));
-		report_format_table_row(r->format, "Duration", "%s", report_stats_duration(r, &s));
-		report_format_table_row(r->format, "Build", "%s", r->builddir);
+	report_format_section(r->format, "stats") {
+		report_format_table(r->format) {
+			report_format_table_row(r->format, "Status", "%s", report_status(r, &s));
+			report_format_table_row(r->format, "Duration", "%s",
+			    report_stats_duration(r, &s));
+			report_format_table_row(r->format, "Build", "%s", r->builddir);
 
-		const char *tags_path = config_interpolate_str(r->config, "${tags-path}");
-		if (tags_path == NULL)
-			return 1;
-		struct buffer *tags = arena_buffer_read(&s, tags_path);
-		if (tags) {
-			buffer_trim_lines(tags);
-			report_format_table_row(r->format, "Tags", "%s", buffer_str(tags));
+			const char *tags_path = config_interpolate_str(r->config, "${tags-path}");
+			if (tags_path == NULL)
+				return 1;
+			struct buffer *tags = arena_buffer_read(&s, tags_path);
+			if (tags) {
+				buffer_trim_lines(tags);
+				report_format_table_row(r->format, "Tags", "%s", buffer_str(tags));
+			}
+
+			if (r->mode == ROBSD)
+				error = report_stats_sizes(r);
 		}
-
-		if (r->mode == ROBSD)
-			error = report_stats_sizes(r);
 	}
 
 	return error;
@@ -782,21 +785,24 @@ report_steps(struct report_context *r)
 			}
 		}
 
-		report_format_header(r->format, step_get_field(step, "name")->str);
-		report_format_table(r->format) {
-			report_format_table_row(r->format, "Exit", "%d",
-			    (int)step_get_field(step, "exit")->integer);
+		int error = 0;
+		report_format_section(r->format, step_get_field(step, "name")->str) {
+			report_format_table(r->format) {
+				report_format_table_row(r->format, "Exit", "%d",
+				    (int)step_get_field(step, "exit")->integer);
 
-			int64_t duration = step_get_field(step, "duration")->integer;
-			int64_t delta = step_get_field(step, "delta")->integer;
-			report_format_table_row(r->format, "Duration", "%s",
-			    format_duration_and_delta(duration, delta, 0, &s));
+				int64_t duration = step_get_field(step, "duration")->integer;
+				int64_t delta = step_get_field(step, "delta")->integer;
+				report_format_table_row(r->format, "Duration", "%s",
+				    format_duration_and_delta(duration, delta, 0, &s));
 
-			report_format_table_row(r->format, "Log", "%s",
-			    step_get_field(step, "log")->str);
+				report_format_table_row(r->format, "Log", "%s",
+				    step_get_field(step, "log")->str);
+			}
+
+			error = report_step_log(r, step);
 		}
-
-		if (report_step_log(r, step))
+		if (error)
 			return 1;
 	}
 

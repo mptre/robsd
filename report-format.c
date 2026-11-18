@@ -11,7 +11,8 @@ typedef struct Report_Format_Callbacks {
 	void (*epilogue)(Report_Format *);
 	void (*subject)(Report_Format *, const char *, va_list)
 	     __attribute__((format(printf, 2, 0)));
-	void (*header)(Report_Format *, const char *);
+	void (*section_open)(Report_Format *, const char *);
+	void (*section_close)(Report_Format *);
 	void (*verbatim)(Report_Format *, const char *, size_t);
 	void (*table_open)(Report_Format *);
 	void (*table_close)(Report_Format *);
@@ -72,7 +73,7 @@ plain_has_seperator(const Report_Format *format)
 }
 
 static void
-plain_header(Report_Format *format, const char *header)
+plain_section_open(Report_Format *format, const char *header)
 {
 	if (!plain_has_seperator(format))
 		buffer_putc(format->report, '\n');
@@ -109,7 +110,7 @@ report_format_plain(struct arena *scratch, struct arena_scope *s)
 	format->report = arena_buffer_alloc(s, 1 << 14);
 	format->callbacks = (Report_Format_Callbacks){
 	    .subject = plain_subject,
-	    .header = plain_header,
+	    .section_open = plain_section_open,
 	    .verbatim = plain_verbatim,
 	    .table_close = plain_table_close,
 	    .table_row = plain_table_row,
@@ -174,7 +175,7 @@ html_prologue(Report_Format *format)
 	    "<meta name=\"color-scheme\" content=\"light dark\">\n"
 	    "<style>\n"
 	    "body { margin: 0; padding: 8px; -webkit-text-size-adjust: 100%% }\n"
-	    "h3 { margin: 16px 0 4px }\n"
+	    "summary { font-weight: bold; font-size: 1.17em; margin: 16px 0 4px }\n"
 	    "table { border-collapse: collapse }\n"
 	    "td { padding: 0 8px 0 0; vertical-align: top }\n"
 	    "td:first-child { font-weight: bold }\n"
@@ -197,11 +198,17 @@ html_subject(Report_Format *UNUSED(format), const char *UNUSED(fmt),
 }
 
 static void
-html_header(Report_Format *format, const char *header)
+html_section_open(Report_Format *format, const char *name)
 {
-	buffer_printf(format->report, "<h3>");
-	html_append_str(format, header);
-	buffer_printf(format->report, "</h3>\n");
+	buffer_printf(format->report, "<details open>\n<summary>");
+	html_append_str(format, name);
+	buffer_printf(format->report, "</summary>\n");
+}
+
+static void
+html_section_close(Report_Format *format)
+{
+	buffer_printf(format->report, "</details>\n");
 }
 
 static void
@@ -249,7 +256,8 @@ report_format_html(struct arena *scratch, struct arena_scope *s)
 	    .prologue = html_prologue,
 	    .epilogue = html_epilogue,
 	    .subject = html_subject,
-	    .header = html_header,
+	    .section_open = html_section_open,
+	    .section_close = html_section_close,
 	    .verbatim = html_verbatim,
 	    .table_open = html_table_open,
 	    .table_close = html_table_close,
@@ -300,10 +308,19 @@ report_format_subject(Report_Format *format, const char *fmt, ...)
 	va_end(ap);
 }
 
-void
-report_format_header(Report_Format *format, const char *header)
+int
+report_format_section_open(Report_Format *format, const char *name)
 {
-	format->callbacks.header(format, header);
+	format->callbacks.section_open(format, name);
+	return 1;
+}
+
+int
+report_format_section_close(Report_Format *format)
+{
+	if (format->callbacks.section_close)
+		format->callbacks.section_close(format);
+	return 0;
 }
 
 void
