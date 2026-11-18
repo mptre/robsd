@@ -49,7 +49,7 @@ main(int argc, char *argv[])
 		goto out;
 
 	bf = arena_buffer_alloc(&eternal_scope, 1 << 14);
-	error = report_generate(config, argv[0], bf);
+	error = report_generate(config, argv[0], bf, scratch);
 	if (error)
 		goto out;
 	buffer_putc(bf, '\0');

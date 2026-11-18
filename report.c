@@ -23,13 +23,15 @@
 #define STEP_LOG_ERROR		3
 
 struct report_context {
-	struct arena		*scratch;
 	const char		*builddir;
 	const char		*prev_builddir;
 	struct config		*config;
 	struct step_file	*step_file;
 	struct buffer		*out;
 	enum robsd_mode		 mode;
+	struct {
+		struct arena *scratch;
+	} arena;
 };
 
 static const char	*report_status(struct report_context *,
@@ -56,7 +58,7 @@ format_file(struct report_context *r, const char *path)
 {
 	struct buffer *bf;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	bf = arena_buffer_read(&s, path);
 	if (bf == NULL) {
@@ -147,7 +149,7 @@ report_cvs_log(struct report_context *r)
 	const char *tmpdir;
 	int ncvs = 0;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	tmpdir = config_interpolate_str(r->config, "${tmp-dir}");
 	if (tmpdir == NULL)
@@ -216,7 +218,7 @@ ports_report_step_log(struct report_context *r, const struct step *step)
 {
 	const char *name;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	name = step_get_field(step, "name")->str;
 	if (strcmp(name, "cvs") == 0)
@@ -242,7 +244,7 @@ is_regress_quiet(struct report_context *r, const char *name)
 {
 	const char *quiet;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	quiet = arena_sprintf(&s, "regress-%s-quiet", name);
 	return config_value(r->config, quiet, integer, 0) == 1;
@@ -253,7 +255,7 @@ regress_report_skip_step(struct report_context *r, const struct step *step)
 {
 	const char *log_path, *name;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	name = step_get_field(step, "name")->str;
 	if (strcmp(name, "end") == 0 || is_regress_quiet(r, name))
@@ -299,7 +301,7 @@ regress_report_step_log(struct report_context *r, const struct step *step)
 	unsigned int regress_log_flags;
 	int rv = 0;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	bf = arena_buffer_alloc(&s, 1 << 20);
 	if (bf == NULL)
@@ -328,7 +330,7 @@ regress_report_step_log(struct report_context *r, const struct step *step)
 static int
 canvas_report_skip_step(struct report_context *r, const struct step *step)
 {
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	const char *log_path = step_get_log_path(r, step, &s);
 	if (log_path == NULL)
@@ -349,7 +351,7 @@ canvas_report_step_log(struct report_context *r, const struct step *step)
 	struct buffer *bf;
 	const char *log_path;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	log_path = step_get_log_path(r, step, &s);
 	if (log_path == NULL)
@@ -372,7 +374,7 @@ canvas_report_subject(struct report_context *r)
 {
 	const char *canvas_name;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	canvas_name = config_interpolate_str(r->config, "${canvas-name}");
 	if (canvas_name == NULL)
@@ -449,7 +451,7 @@ report_subject(struct report_context *r)
 	if (r->mode == CANVAS)
 		return canvas_report_subject(r);
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	mode = robsd_mode_str(r->mode);
 	hostname = report_hostname(&s);
@@ -502,7 +504,7 @@ report_comment(struct report_context *r)
 	struct buffer *bf;
 	const char *path;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	path = config_interpolate_str(r->config, "${comment-path}");
 	if (path == NULL)
@@ -572,7 +574,7 @@ report_stats_sizes(struct report_context *r)
 	const char *directory;
 	size_t i;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	if (r->prev_builddir == NULL)
 		return 0;
@@ -643,7 +645,7 @@ report_stats(struct report_context *r)
 	const char *tags_path;
 	int error = 0;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	buffer_printf(r->out, "> stats\n");
 	buffer_printf(r->out, "Status: %s\n", report_status(r, &s));
@@ -677,7 +679,7 @@ is_log_empty(struct report_context *r, const struct step *step)
 	size_t buflen;
 	int empty = 1;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	path = arena_sprintf(&s, "%s/%s",
 	    r->builddir, step_get_field(step, "log")->str);
@@ -732,7 +734,7 @@ report_step_log(struct report_context *r, const struct step *step)
 	size_t len;
 	int rv = 0;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	if (r->mode == ROBSD_PORTS)
 		rv = ports_report_step_log(r, step);
@@ -776,7 +778,7 @@ report_steps(struct report_context *r)
 	for (i = 0; i < nsteps; i++) {
 		const struct step *step = &steps[i];
 
-		arena_scope(r->scratch, s);
+		arena_scope(r->arena.scratch, s);
 
 		if (step_get_field(step, "skip")->integer == 1)
 			continue;
@@ -819,7 +821,7 @@ report_sanitize(struct report_context *r)
 	const char *str;
 	size_t i, len;
 
-	arena_scope(r->scratch, s);
+	arena_scope(r->arena.scratch, s);
 
 	len = buffer_get_len(r->out);
 	str = buffer_get_ptr(r->out);
@@ -854,19 +856,16 @@ report_context_free(struct report_context *r)
 }
 
 int
-report_generate(struct config *config, const char *builddir,
-    struct buffer *out)
+report_generate(struct config *config, const char *builddir, struct buffer *out,
+    struct arena *arena)
 {
-	struct arena *scratch;
 	struct report_context r = {0};
 	struct step_file *step_file = NULL;
 	const char *steps_path;
 	enum robsd_mode mode;
 	int error = 1;
 
-	scratch = arena_alloc("scratch");
-
-	arena_scope(scratch, s);
+	arena_scope(arena, s);
 
 	steps_path = arena_sprintf(&s, "%s/step.csv", builddir);
 	step_file = steps_parse(steps_path, &s);
@@ -875,7 +874,7 @@ report_generate(struct config *config, const char *builddir,
 
 	mode = config_get_mode(config);
 	r = (struct report_context){
-	    .scratch		= scratch,
+	    .arena.scratch	= arena,
 	    .builddir		= builddir,
 	    .prev_builddir	= previous_builddir(config, builddir, &s),
 	    .config		= config,
@@ -891,6 +890,5 @@ report_generate(struct config *config, const char *builddir,
 
 out:
 	report_context_free(&r);
-	arena_free(scratch);
 	return error;
 }
