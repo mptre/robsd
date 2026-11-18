@@ -643,25 +643,25 @@ install: all
 .PHONY: install
 
 lint:
-	cd ${.CURDIR} && knfmt -ds ${KNFMT}
-	cd ${.CURDIR} && mandoc -Tlint -Wstyle ${MANLINT}
+	${Q}cd ${.CURDIR} && knfmt -ds ${KNFMT}
+	${Q}cd ${.CURDIR} && mandoc -Tlint -Wstyle ${MANLINT}
 .PHONY: lint
 
 lint-clang-tidy:
-	cd ${.CURDIR} && clang-tidy --quiet ${CLANGTIDY} -- ${CPPFLAGS}
+	${Q}cd ${.CURDIR} && clang-tidy --quiet ${CLANGTIDY} -- ${CPPFLAGS}
 .PHONY: lint-clang-tidy
 
 lint-cppcheck:
-	cd ${.CURDIR} && cppcheck ${CPPCHECKFLAGS} ${CPPCHECK}
+	${Q}cd ${.CURDIR} && cppcheck ${CPPCHECKFLAGS} ${CPPCHECK}
 .PHONY: lint-cppcheck
 
 lint-include-what-you-use:
-	cd ${.CURDIR} && iwyu-filter ${IWYUFLAGS} -- ${IWYU}
+	${Q}cd ${.CURDIR} && iwyu-filter ${IWYUFLAGS} -- ${IWYU}
 .PHONY: lint-include-what-you-use
 
 NCPU!!?=	sysctl -n hw.ncpuonline
 lint-shellcheck:
-	cd ${.CURDIR} && echo ${SHLINT} | \
+	${Q}cd ${.CURDIR} && echo ${SHLINT} | \
 	xargs -n1 -P${NCPU} shellcheck ${SHELLCHECKFLAGS}
 .PHONY: lint-shellcheck
 
