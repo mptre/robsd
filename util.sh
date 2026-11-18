@@ -1197,7 +1197,8 @@ step_write() {
 	: "${_duration:?}"
 	_file="$1"; : "${_file:?}"
 
-	_user="$(logname)"
+	# Note, logname does not work inside Linux containers.
+	_user="$(logname 2>/dev/null || id -un)"
 
 	"${ROBSDSTEP}" -W -f "${_file}" -i "${_s}" -- \
 		"name=${_name}" \
