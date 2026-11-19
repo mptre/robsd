@@ -6,7 +6,7 @@ struct arena;
 struct arena_scope;
 
 enum {
-	Report_Format_Color_Red = UINT32_C(1 << 0),
+	Report_Format_Color_Red = UINT32_C(1) << 0,
 };
 
 #define report_format_section(format, name, flags)					\
