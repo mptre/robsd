@@ -65,7 +65,7 @@ plain_subject(Report_Format *format, const char *fmt, va_list ap)
 }
 
 static int
-plain_has_seperator(const Report_Format *format)
+plain_has_separator(const Report_Format *format)
 {
 	const char *report = buffer_get_ptr(format->report);
 	size_t report_length = buffer_get_len(format->report);
@@ -76,7 +76,7 @@ plain_has_seperator(const Report_Format *format)
 static void
 plain_section_open(Report_Format *format, const char *header, uint32_t UNUSED(flags))
 {
-	if (!plain_has_seperator(format))
+	if (!plain_has_separator(format))
 		buffer_putc(format->report, '\n');
 	buffer_printf(format->report, "> %s\n", header);
 }
@@ -84,7 +84,7 @@ plain_section_open(Report_Format *format, const char *header, uint32_t UNUSED(fl
 static void
 plain_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_length)
 {
-	if (!plain_has_seperator(format))
+	if (!plain_has_separator(format))
 		buffer_putc(format->report, '\n');
 	plain_append(format, verbatim, verbatim_length);
 	buffer_putc(format->report, '\n');
