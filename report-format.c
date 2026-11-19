@@ -193,12 +193,6 @@ html_epilogue(Report_Format *format)
 	buffer_printf(format->report, "</body>\n</html>\n");
 }
 
-static void __attribute__((format(printf, 2, 0)))
-html_subject(Report_Format *UNUSED(format), const char *UNUSED(fmt),
-    va_list UNUSED(ap))
-{
-}
-
 static void
 html_section_open(Report_Format *format, const char *name, uint32_t flags)
 {
@@ -258,7 +252,6 @@ report_format_html(struct arena *scratch, struct arena_scope *s)
 	format->callbacks = (Report_Format_Callbacks){
 	    .prologue = html_prologue,
 	    .epilogue = html_epilogue,
-	    .subject = html_subject,
 	    .section_open = html_section_open,
 	    .section_close = html_section_close,
 	    .verbatim = html_verbatim,
@@ -305,6 +298,9 @@ report_format_epilogue(Report_Format *format)
 void
 report_format_subject(Report_Format *format, const char *fmt, ...)
 {
+	if (!format->callbacks.subject)
+		return;
+
 	va_list ap;
 	va_start(ap, fmt);
 	format->callbacks.subject(format, fmt, ap);
