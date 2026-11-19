@@ -743,7 +743,7 @@ report_step_log(struct report_context *r, const struct step *step)
 
 	name = step_get_field(step, "name")->str;
 	if (strcmp(name, "cvs") == 0)
-		return report_cvs_log(r) < 0 ? 1 : 0;
+		return report_cvs_log(r) == STEP_LOG_ERROR ? 1 : 0;
 
 	log_path = step_get_log_path(r, step, &s);
 	if (log_path == NULL)
