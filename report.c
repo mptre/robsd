@@ -298,9 +298,6 @@ regress_report_step_log(struct report_context *r, const struct step *step)
 	arena_scope(r->arena.scratch, s);
 
 	bf = arena_buffer_alloc(&s, 1 << 20);
-	if (bf == NULL)
-		err(1, NULL);
-
 	name = step_get_field(step, "name")->str;
 	log_path = step_get_log_path(r, step, &s);
 	if (log_path == NULL) {
