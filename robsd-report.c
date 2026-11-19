@@ -51,6 +51,8 @@ main(int argc, char *argv[])
 		case 'm':
 			mode = optarg;
 			break;
+		default:
+			usage();
 		}
 	}
 	argc -= optind;
