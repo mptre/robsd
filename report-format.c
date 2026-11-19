@@ -285,7 +285,7 @@ report_format_to_str(Report_Format *format)
 	buffer_putc(format->report, '\n');
 	buffer_putc(format->report, '\0');
 
-	return buffer_str(format->report);
+	return buffer_get_ptr(format->report);
 }
 
 void
