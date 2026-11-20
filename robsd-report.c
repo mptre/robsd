@@ -19,9 +19,9 @@ usage(void)
 static Report_Format *
 create_format(const char *format, struct arena *scratch, struct arena_scope *s)
 {
-	if (format && strcmp(format, "plain") == 0)
+	if (strcmp(format, "plain") == 0)
 		return report_format_plain(scratch, s);
-	else if (format && strcmp(format, "html") == 0)
+	else if (strcmp(format, "html") == 0)
 		return report_format_html(scratch, s);
 	else
 		return NULL;
@@ -57,7 +57,7 @@ main(int argc, char *argv[])
 	}
 	argc -= optind;
 	argv += optind;
-	if (argc != 1 || mode == NULL)
+	if (argc != 1 || mode == NULL || format_type == NULL)
 		usage();
 
 	struct arena *eternal = arena_alloc("eternal");
