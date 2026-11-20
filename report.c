@@ -8,6 +8,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "libks/arena-buffer.h"
+#include "libks/arena-vector.h"
 #include "libks/arena.h"
 #include "libks/buffer.h"
 #include "libks/compiler.h"
@@ -558,19 +559,18 @@ size_cmp(const char *const *a, const char *const *b)
 static int
 report_stats_sizes(struct report_context *r)
 {
-	VECTOR(const char *) sizes;
 	const struct invocation_entry *entry;
 	struct invocation_state *is;
 	const char *directory;
 	size_t i;
 
-	arena_scope(r->arena.scratch, s);
-
 	if (r->prev_builddir == NULL)
 		return 0;
 
-	if (VECTOR_INIT(sizes))
-		err(1, NULL);
+	arena_scope(r->arena.scratch, s);
+
+	VECTOR(const char *) sizes;
+	ARENA_VECTOR_INIT(&s, sizes, 1 << 4);
 
 	directory = arena_sprintf(&s, "%s/rel", r->builddir);
 	is = invocation_find(directory, "*", &s);
@@ -578,7 +578,6 @@ report_stats_sizes(struct report_context *r)
 		goto out;
 	while ((entry = invocation_walk(is)) != NULL) {
 		struct stat prev_st, st;
-		const char **dst;
 		const char *prev_path, *str;
 		size_t delta_abs, size;
 		off_t delta;
@@ -612,10 +611,7 @@ report_stats_sizes(struct report_context *r)
 		str = arena_sprintf(&s, "%s %s (%c%s)",
 		    entry->basename, format_size(size, &s),
 		    delta < 0 ? '-' : '+', format_size(delta_abs, &s));
-		dst = VECTOR_ALLOC(sizes);
-		if (dst == NULL)
-			err(1, NULL);
-		*dst = str;
+		*ARENA_VECTOR_ALLOC(sizes) = str;
 	}
 
 	VECTOR_SORT(sizes, size_cmp);
@@ -624,7 +620,6 @@ report_stats_sizes(struct report_context *r)
 
 out:
 	invocation_free(is);
-	VECTOR_FREE(sizes);
 	return 0;
 }
 
