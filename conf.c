@@ -199,6 +199,12 @@ config_append_var(struct config *cf, const char *str)
 	return 0;
 }
 
+int
+config_append_builddir(struct config *cf, const char *val)
+{
+	return config_append_string(cf, "builddir", val) == NULL;
+}
+
 static struct variable *
 config_append_string(struct config *cf, const char *name, const char *str)
 {

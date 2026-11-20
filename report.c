@@ -825,6 +825,9 @@ report_generate(struct config *config, const char *builddir, Report_Format *form
 	if (step_file == NULL)
 		goto out;
 
+	if (config_append_builddir(config, builddir))
+		goto out;
+
 	report_format_prologue(format);
 	mode = config_get_mode(config);
 	r = (struct report_context){
