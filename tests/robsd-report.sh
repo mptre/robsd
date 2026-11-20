@@ -585,6 +585,8 @@ if testcase "canvas: format markdown"; then
 
 		**bold**
 
+		<script>alert("x")</script> & 'quote'
+
 		INFO
 		EOF
 
@@ -603,11 +605,10 @@ if testcase "canvas: format markdown"; then
 	sed -n -e '/<summary>first</,/<\/details>/p' |
 	sed -e '1,/<\/table>/d' -e '$d' >"${TMP1}"
 	assert_file - "${TMP1}" <<-EOF
-	# first
-
-	**bold**
-
-	INFO
+	<h1>first</h1>
+	<p><strong>bold</strong></p>
+	<p>&lt;script&gt;alert("x")&lt;&#47;script&gt; &amp; &#39;quote&#39;</p>
+	<p>INFO</p>
 	EOF
 fi
 

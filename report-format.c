@@ -1,11 +1,16 @@
 #include "report-format.h"
 #include "config.h"
+#include <sys/queue.h>
 #include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "libks/arena-buffer.h"
 #include "libks/arena.h"
 #include "libks/buffer.h"
 #include "libks/compiler.h"
+/* Note, must come last. */
+#include <lowdown.h>
 
 typedef struct Report_Format_Callbacks {
 	void (*prologue)(Report_Format *);
@@ -238,8 +243,23 @@ html_markdown(Report_Format *format, const char *markdown, size_t markdown_lengt
 	if (markdown_length == 0)
 		return;
 
-	html_append(format, markdown, markdown_length);
-	buffer_printf(format->report, "\n");
+	const struct lowdown_opts opts = {
+		.type = LOWDOWN_HTML,
+		.maxdepth = 128,
+		.feat = LOWDOWN_AUTOLINK | LOWDOWN_FENCED | LOWDOWN_STRIKE | LOWDOWN_TABLES,
+		.oflags = LOWDOWN_HTML_ESCAPE | LOWDOWN_HTML_OWASP,
+	};
+	char *html = NULL;
+	size_t html_length = 0;
+	if (lowdown_buf(&opts, markdown, markdown_length, &html, &html_length, NULL)) {
+		html_length = trim_verbatim(html, html_length);
+		buffer_puts(format->report, html, html_length);
+		buffer_printf(format->report, "\n");
+		free(html);
+	} else {
+		/* Fallback to verbatim. */
+		html_verbatim(format, markdown, markdown_length);
+	}
 }
 
 static void
