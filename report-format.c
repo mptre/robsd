@@ -191,7 +191,7 @@ html_prologue(Report_Format *format)
 	    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
 	    "<meta name=\"color-scheme\" content=\"light dark\">\n"
 	    "<style>\n"
-	    "body { margin: 0; padding: 8px; -webkit-text-size-adjust: 100%% }\n"
+	    "body { margin: 0; padding: 8px; max-width: 55em; -webkit-text-size-adjust: 100%% }\n"
 	    "summary { font-weight: bold; font-size: 1.17em; margin: 16px 0 4px }\n"
 	    "summary.red { color: red }\n"
 	    "table { border-collapse: collapse }\n"

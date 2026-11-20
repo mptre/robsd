@@ -734,7 +734,7 @@ if testcase "html: basic"; then
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="color-scheme" content="light dark">
 	<style>
-	body { margin: 0; padding: 8px; -webkit-text-size-adjust: 100% }
+	body { margin: 0; padding: 8px; max-width: 55em; -webkit-text-size-adjust: 100% }
 	summary { font-weight: bold; font-size: 1.17em; margin: 16px 0 4px }
 	summary.red { color: red }
 	table { border-collapse: collapse }
