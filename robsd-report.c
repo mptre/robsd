@@ -66,7 +66,7 @@ main(int argc, char *argv[])
 
 	Report_Format *format = create_format(format_type, scratch, &s);
 	if (!format) {
-		warnx("%s: unknown format", format_type ? format_type : "(null)");
+		warnx("%s: unknown format", format_type);
 		goto out;
 	}
 
