@@ -356,7 +356,14 @@ canvas_report_step_log(struct report_context *r, const struct step *step)
 			return STEP_LOG_ERROR;
 		}
 	}
-	report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
+
+	const struct variable_value *format = config_get_value(r->config,
+	    arena_sprintf(&s, "%s-format", step_get_field(step, "name")->str));
+	if (format && format->integer == REPORT_FORMAT_MARKDOWN)
+		report_format_markdown(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
+	else
+		report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
+
 	return STEP_LOG_HANDLED;
 }
 

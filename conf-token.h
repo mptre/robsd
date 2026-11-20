@@ -16,6 +16,7 @@ struct arena_scope;
 	/* keywords */							\
 	OP(COMMAND,		"command",	CANVAS)			\
 	OP(ENV,			"env",		ROBSD_REGRESS)		\
+	OP(FORMAT,		"format",	CANVAS)			\
 	OP(HOURS,		"h",		0)			\
 	OP(MINUTES,		"m",		0)			\
 	OP(NO,			"no",		0)			\

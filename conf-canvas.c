@@ -1,12 +1,15 @@
 #include "config.h"
 #include <err.h>
 #include <stdint.h>
+#include <string.h>
+#include "libks/arena.h"
 #include "libks/compiler.h"
 #include "libks/vector.h"
 #include "conf-priv.h"
 #include "conf-token.h"
 #include "conf.h"
 #include "lexer.h"
+#include "report.h"
 #include "token.h"
 #include "variable-value.h"
 
@@ -101,11 +104,14 @@ config_parse_canvas_step(struct config *cf, struct lexer *lx,
 	struct config_step *cs;
 	struct token *tk;
 	unsigned int parallel = 0;
+	int invalid = 0;
 	int error;
 
 	error = config_parse_string(cf, lx, &name);
 	if (error)
 		return error;
+
+	arena_scope(cf->arena.scratch, s);
 
 	for (;;) {
 		if (lexer_if(lx, TOKEN_COMMAND, &tk)) {
@@ -129,12 +135,33 @@ config_parse_canvas_step(struct config *cf, struct lexer *lx,
 
 			variable_value_concat(&command_with_env, &command);
 			command = command_with_env;
+		} else if (lexer_if(lx, TOKEN_FORMAT, &tk)) {
+			struct variable_value format = {0};
+
+			error = config_parse_string(cf, lx, &format);
+			if (error)
+				goto err;
+
+			if (strcmp(format.str, "markdown") == 0) {
+				struct variable_value report_format = {0};
+
+				variable_value_init(&report_format, INTEGER);
+				report_format.integer = REPORT_FORMAT_MARKDOWN;
+				config_append(cf, arena_sprintf(&s, "%s-format", name.str),
+				    &report_format);
+			} else {
+				lexer_error(lx, lexer_back(lx, &tk) ? tk->tk_lno : 0,
+				    "unknown format '%s'", format.str);
+				invalid = 1;
+			}
 		} else if (lexer_if(lx, TOKEN_PARALLEL, &tk)) {
 			parallel = 1;
 		} else {
 			break;
 		}
 	}
+	if (invalid)
+		goto err;
 
 	if (!is_variable_value_valid(&command) || VECTOR_EMPTY(command.list)) {
 		lexer_error(lx, lexer_back(lx, &tk) ? tk->tk_lno : 0,

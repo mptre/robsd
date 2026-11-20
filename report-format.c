@@ -15,6 +15,7 @@ typedef struct Report_Format_Callbacks {
 	void (*section_open)(Report_Format *, const char *, uint32_t);
 	void (*section_close)(Report_Format *);
 	void (*verbatim)(Report_Format *, const char *, size_t);
+	void (*markdown)(Report_Format *, const char *, size_t);
 	void (*table_open)(Report_Format *);
 	void (*table_close)(Report_Format *);
 	void (*table_row)(Report_Format *, const char *, const char *, va_list)
@@ -28,6 +29,15 @@ typedef struct Report_Format {
 		struct arena *scratch;
 	} arena;
 } Report_Format;
+
+static size_t
+trim_verbatim(const char *verbatim, size_t verbatim_length)
+{
+	for (; verbatim_length > 0 && verbatim[verbatim_length - 1] == '\n';
+	    verbatim_length--)
+		continue;
+	return verbatim_length;
+}
 
 static void
 plain_append(Report_Format *format, const char *str, size_t length)
@@ -113,6 +123,7 @@ report_format_plain(struct arena *scratch, struct arena_scope *s)
 	    .subject = plain_subject,
 	    .section_open = plain_section_open,
 	    .verbatim = plain_verbatim,
+	    .markdown = plain_verbatim,
 	    .table_close = plain_table_close,
 	    .table_row = plain_table_row,
 	};
@@ -211,15 +222,24 @@ html_section_close(Report_Format *format)
 static void
 html_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_length)
 {
-	for (; verbatim_length > 0 && verbatim[verbatim_length - 1] == '\n';
-	    verbatim_length--)
-		continue;
+	verbatim_length = trim_verbatim(verbatim, verbatim_length);
 	if (verbatim_length == 0)
 		return;
 
 	buffer_printf(format->report, "<pre>");
 	html_append(format, verbatim, verbatim_length);
 	buffer_printf(format->report, "</pre>\n");
+}
+
+static void
+html_markdown(Report_Format *format, const char *markdown, size_t markdown_length)
+{
+	markdown_length = trim_verbatim(markdown, markdown_length);
+	if (markdown_length == 0)
+		return;
+
+	html_append(format, markdown, markdown_length);
+	buffer_printf(format->report, "\n");
 }
 
 static void
@@ -255,6 +275,7 @@ report_format_html(struct arena *scratch, struct arena_scope *s)
 	    .section_open = html_section_open,
 	    .section_close = html_section_close,
 	    .verbatim = html_verbatim,
+	    .markdown = html_markdown,
 	    .table_open = html_table_open,
 	    .table_close = html_table_close,
 	    .table_row = html_table_row,
@@ -326,6 +347,12 @@ void
 report_format_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_length)
 {
 	format->callbacks.verbatim(format, verbatim, verbatim_length);
+}
+
+void
+report_format_markdown(Report_Format *format, const char *markdown, size_t markdown_length)
+{
+	format->callbacks.markdown(format, markdown, markdown_length);
 }
 
 int

@@ -30,6 +30,7 @@ void report_format_subject(Report_Format *, const char *, ...)
 int report_format_section_open(Report_Format *, const char *, uint32_t);
 int report_format_section_close(Report_Format *);
 void report_format_verbatim(Report_Format *, const char *, size_t);
+void report_format_markdown(Report_Format *, const char *, size_t);
 int report_format_table_open(Report_Format *);
 int report_format_table_close(Report_Format *);
 void report_format_table_row(Report_Format *, const char *, const char *, ...)

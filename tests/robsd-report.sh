@@ -577,6 +577,40 @@ if testcase "canvas: info log"; then
 	EOF
 fi
 
+if testcase "canvas: format markdown"; then
+	{
+		step_serialize -s 1 -n first -l first.log -e 0
+		cat <<-EOF >"${_builddir}/first.log"
+		# first
+
+		**bold**
+
+		INFO
+		EOF
+
+		step_serialize -H -s 2 -n end -d 60
+	} >"$(step_path "${_builddir}")"
+
+	robsd_config -c - <<-EOF
+	canvas-dir "${TSHDIR}"
+	step "first" format "markdown" command { "true" }
+	EOF
+	mv "${ROBSDCONF}" "${TSHDIR}/.conf/canvas.conf"
+
+	# Carve out the step log, located between the step table and the end of
+	# the section.
+	robsd_report -m canvas -f html -- "${_builddir}" |
+	sed -n -e '/<summary>first</,/<\/details>/p' |
+	sed -e '1,/<\/table>/d' -e '$d' >"${TMP1}"
+	assert_file - "${TMP1}" <<-EOF
+	# first
+
+	**bold**
+
+	INFO
+	EOF
+fi
+
 if testcase "robsd-regress: invalid: missing log in non-regress step"; then
 	{
 		step_serialize -s 1 -n test/unstable -e 1
