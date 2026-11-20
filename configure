@@ -302,6 +302,9 @@ if [ -n "${_sanitize}" ]; then
 	fi
 fi
 
+CPPFLAGS="${CPPFLAGS} $(pkg-config --cflags-only-I lowdown 2>/dev/null)"
+LDFLAGS_robsd_report="$(pkg-config --libs lowdown 2>/dev/null)"
+
 check_gnu_source time.h && HAVE_GNU_SOURCE=1
 check_machine && HAVE_MACHINE=1
 check_machine_arch && HAVE_MACHINE_ARCH=1
@@ -357,6 +360,7 @@ CFLAGS=			$(rmdup ${CFLAGS})
 CPPFLAGS=		$(rmdup ${CPPFLAGS} -I\${.CURDIR})
 DEBUG=			$(rmdup ${DEBUG})
 LDFLAGS=		$(rmdup ${LDFLAGS})
+LDFLAGS_robsd_report=	$(rmdup ${LDFLAGS_robsd_report})
 
 BINDIR?=		$(echo ${BINDIR})
 SBINDIR?=		$(echo ${SBINDIR})

@@ -533,7 +533,8 @@ ${PROG_robsd-regress-log}: ${OBJS_robsd-regress-log}
 	${Q}${CC} ${DEBUG} -o ${PROG_robsd-regress-log} ${OBJS_robsd-regress-log} ${LDFLAGS}
 
 ${PROG_robsd-report}: ${OBJS_robsd-report}
-	${Q}${CC} ${DEBUG} -o ${PROG_robsd-report} ${OBJS_robsd-report} ${LDFLAGS}
+	${Q}${CC} ${DEBUG} -o ${PROG_robsd-report} ${OBJS_robsd-report} \
+		${LDFLAGS} ${LDFLAGS_robsd_report}
 
 ${PROG_robsd-stat}: ${OBJS_robsd-stat}
 	${Q}${CC} ${DEBUG} -o ${PROG_robsd-stat} ${OBJS_robsd-stat} ${LDFLAGS}
