@@ -11,6 +11,8 @@
 /* Note, order dependant. */
 #include <sys/queue.h>
 #include <stdio.h>
+
+/* Note, order dependant. */
 #include <lowdown.h>
 
 typedef struct Report_Format_Callbacks {
