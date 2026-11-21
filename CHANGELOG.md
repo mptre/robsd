@@ -1,5 +1,12 @@
 # 22.0.0 - YYYY-MM-DD
 
+## Changes
+
+- The new ability to render the report as HTML adds lowdown as both a build and
+  runtime dependency.
+  (f80583c67518)
+  (Anton Lindqvist)
+
 ## News
 
 - canvas: Add timeout support to configuration, used to abort steps executing
