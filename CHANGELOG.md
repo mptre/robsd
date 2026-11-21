@@ -1,28 +1,32 @@
-# 21.2.0 - YYYY-MM-DD
+# 22.0.0 - YYYY-MM-DD
 
 ## News
 
-- canvas: add timeout support to configuration, used to abort steps executing
+- canvas: Add timeout support to configuration, used to abort steps executing
   longer than the configured timeout.
   (298ee6d0b458, 757248c15d84)
   (Anton Lindqvist)
 
-- canvas: add linux support.
+- canvas: Add linux support.
   (1d2027c85922)
   (Anton Lindqvist)
 
-- canvas: add support for INFO markers making it possible to add a step log to
+- canvas: Add support for INFO markers making it possible to add a step log to
   the report while exiting zero.
   (bcf0c1d3b2dd)
   (Anton Lindqvist)
 
-- robsd-ports: add timeout support to configuration, used to abort steps
+- robsd-ports: Add timeout support to configuration, used to abort steps
   executing longer than the configured timeout.
   (e0a4d28c7c59)
   (Anton Lindqvist)
 
 - Include HTML representation of summary report delivered as a mail.
   (5ecd34e1bd12, 3031ff6e736f, c3d24521c6d0)
+  (Anton Lindqvist)
+
+- canvas: Render Markdown in HTML reports.
+  (f80583c67518)
   (Anton Lindqvist)
 
 # 21.1.0 - 2026-05-07
