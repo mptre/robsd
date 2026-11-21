@@ -302,9 +302,11 @@ if [ -n "${_sanitize}" ]; then
 	fi
 fi
 
-pkg-config --exists lowdown
-CPPFLAGS="${CPPFLAGS} $(pkg-config --cflags-only-I lowdown 2>/dev/null)"
-LDFLAGS_robsd_report="$(pkg-config --libs lowdown 2>/dev/null)"
+if ! pkg-config --exists lowdown; then
+	fatal "lowdown not found"
+fi
+CPPFLAGS="${CPPFLAGS} $(pkg-config --cflags-only-I lowdown)"
+LDFLAGS_robsd_report="$(pkg-config --libs lowdown)"
 
 check_gnu_source time.h && HAVE_GNU_SOURCE=1
 check_machine && HAVE_MACHINE=1
