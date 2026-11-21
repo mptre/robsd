@@ -1,15 +1,16 @@
 #include "report-format.h"
 #include "config.h"
-#include <sys/queue.h>
 #include <stdarg.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "libks/arena-buffer.h"
 #include "libks/arena.h"
 #include "libks/buffer.h"
 #include "libks/compiler.h"
-/* Note, must come last. */
+
+/* Note, order dependant. */
+#include <sys/queue.h>
+#include <stdio.h>
 #include <lowdown.h>
 
 typedef struct Report_Format_Callbacks {

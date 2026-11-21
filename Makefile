@@ -375,6 +375,8 @@ IWYU+=	variable-value.h
 IWYUFLAGS+=	-d config.h
 IWYUFLAGS+=	-a robsd-stat.c:uvm/uvmexp.h
 IWYUFLAGS+=	-d process-wait-kqueue.c:sys/types.h
+IWYUFLAGS+=	-d report-format.c:stdio.h
+IWYUFLAGS+=	-d report-format.c:sys/queue.h
 IWYUFLAGS+=	-d step.c:sys/file.h
 IWYUFLAGS+=	${CPPFLAGS}
 
