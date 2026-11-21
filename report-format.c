@@ -37,7 +37,7 @@ typedef struct Report_Format {
 } Report_Format;
 
 static size_t
-trim_verbatim(const char *verbatim, size_t verbatim_length)
+trim_trailing_lines(const char *verbatim, size_t verbatim_length)
 {
 	for (; verbatim_length > 0 && verbatim[verbatim_length - 1] == '\n';
 	    verbatim_length--)
@@ -228,7 +228,7 @@ html_section_close(Report_Format *format)
 static void
 html_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_length)
 {
-	verbatim_length = trim_verbatim(verbatim, verbatim_length);
+	verbatim_length = trim_trailing_lines(verbatim, verbatim_length);
 	if (verbatim_length == 0)
 		return;
 
@@ -240,7 +240,7 @@ html_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_lengt
 static void
 html_markdown(Report_Format *format, const char *markdown, size_t markdown_length)
 {
-	markdown_length = trim_verbatim(markdown, markdown_length);
+	markdown_length = trim_trailing_lines(markdown, markdown_length);
 	if (markdown_length == 0)
 		return;
 
@@ -253,7 +253,7 @@ html_markdown(Report_Format *format, const char *markdown, size_t markdown_lengt
 	char *html = NULL;
 	size_t html_length = 0;
 	if (lowdown_buf(&opts, markdown, markdown_length, &html, &html_length, NULL)) {
-		html_length = trim_verbatim(html, html_length);
+		html_length = trim_trailing_lines(html, html_length);
 		buffer_puts(format->report, html, html_length);
 		buffer_printf(format->report, "\n");
 		free(html);
