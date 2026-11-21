@@ -2,7 +2,7 @@
 
 ## Changes
 
-- The new ability to render the report as HTML adds lowdown as both a build and
+- canvas: Rendering Markdown in HTML reports adds lowdown as both a build and
   runtime dependency.
   (f80583c67518)
   (Anton Lindqvist)
@@ -14,7 +14,7 @@
   (298ee6d0b458, 757248c15d84)
   (Anton Lindqvist)
 
-- canvas: Add linux support.
+- canvas: Add Linux support.
   (1d2027c85922)
   (Anton Lindqvist)
 
