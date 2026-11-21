@@ -302,6 +302,7 @@ if [ -n "${_sanitize}" ]; then
 	fi
 fi
 
+pkg-config --exists lowdown
 CPPFLAGS="${CPPFLAGS} $(pkg-config --cflags-only-I lowdown 2>/dev/null)"
 LDFLAGS_robsd_report="$(pkg-config --libs lowdown 2>/dev/null)"
 
