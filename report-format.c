@@ -8,11 +8,11 @@
 #include "libks/buffer.h"
 #include "libks/compiler.h"
 
-/* Note, order dependant. */
+/* Note, order dependent. */
 #include <sys/queue.h>
 #include <stdio.h>
 
-/* Note, order dependant. */
+/* Note, order dependent. */
 #include <lowdown.h>
 
 typedef struct Report_Format_Callbacks {
