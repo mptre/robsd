@@ -39,12 +39,11 @@ typedef struct Report_Format {
 } Report_Format;
 
 static size_t
-trim_trailing_lines(const char *verbatim, size_t verbatim_length)
+trim_trailing_lines(const char *str, size_t length)
 {
-	for (; verbatim_length > 0 && verbatim[verbatim_length - 1] == '\n';
-	    verbatim_length--)
+	for (; length > 0 && str[length - 1] == '\n'; length--)
 		continue;
-	return verbatim_length;
+	return length;
 }
 
 static void
