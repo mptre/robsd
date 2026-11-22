@@ -7,6 +7,7 @@ atexit() {
 	local _err="$?"
 
 	rm -rf "$@" || :
+	set +x
 	exec 1>&3 2>&4
 	[ "${_err}" -eq 0 ] || cat config.log
 	exit "${_err}"
