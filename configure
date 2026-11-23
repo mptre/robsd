@@ -62,7 +62,7 @@ make_has_object_dir() (
 	printf 'all:\n\t[ ${PWD} = ${.OBJDIR} ]\n' >Makefile
 	printf 'all:\n\tfalse\n' >GNUMakefile
 	mkdir -p obj
-	make >/dev/null 1>&2
+	make >/dev/null 2>&1
 )
 
 make_variable() {
