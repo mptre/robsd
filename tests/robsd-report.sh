@@ -585,6 +585,8 @@ if testcase "canvas: format markdown"; then
 
 		**bold**
 
+		_emphasis_ decode_evex 466, decode_fcos 279
+
 		<script>alert("x")</script> & 'quote'
 
 		INFO
@@ -607,6 +609,7 @@ if testcase "canvas: format markdown"; then
 	assert_file - "${TMP1}" <<-EOF
 	<h1>first</h1>
 	<p><strong>bold</strong></p>
+	<p><em>emphasis</em> decode_evex 466, decode_fcos 279</p>
 	<p>&lt;script&gt;alert("x")&lt;&#47;script&gt; &amp; &#39;quote&#39;</p>
 	<p>INFO</p>
 	EOF

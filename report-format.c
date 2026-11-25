@@ -248,7 +248,8 @@ html_markdown(Report_Format *format, const char *markdown, size_t markdown_lengt
 	const struct lowdown_opts opts = {
 		.type = LOWDOWN_HTML,
 		.maxdepth = 128,
-		.feat = LOWDOWN_AUTOLINK | LOWDOWN_FENCED | LOWDOWN_STRIKE | LOWDOWN_TABLES,
+		.feat = LOWDOWN_AUTOLINK | LOWDOWN_FENCED | LOWDOWN_NOINTEM |
+			LOWDOWN_STRIKE | LOWDOWN_TABLES,
 		.oflags = LOWDOWN_HTML_ESCAPE | LOWDOWN_HTML_OWASP,
 	};
 	char *html = NULL;
