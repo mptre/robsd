@@ -33,7 +33,7 @@
   (Anton Lindqvist)
 
 - canvas: Render Markdown in HTML reports.
-  (f80583c67518, f05f8ee96939)
+  (f80583c67518, f05f8ee96939, 2ec0c3ebc3d4)
   (Anton Lindqvist)
 
 # 21.1.0 - 2026-05-07
