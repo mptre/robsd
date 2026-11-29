@@ -238,12 +238,48 @@ html_verbatim(Report_Format *format, const char *verbatim, size_t verbatim_lengt
 	buffer_printf(format->report, "</pre>\n");
 }
 
+static int
+is_fence(const char *line)
+{
+	for (; line[0] == ' '; line++)
+		continue;
+	return strncmp(line, "```", 3) == 0 || strncmp(line, "~~~", 3) == 0;
+}
+
+/* Lowdown does not allow a fenced code block to interrupt a paragraph. Insert an empty line before
+   any opening fence directly preceded by a non-empty line. */
+static struct buffer *
+markdown_separate_fences(struct arena_scope *s, const char *markdown, size_t markdown_length)
+{
+	struct buffer *src = arena_buffer_alloc(s, markdown_length);
+	buffer_puts(src, markdown, markdown_length);
+	struct buffer *dst = arena_buffer_alloc(s, markdown_length);
+	struct buffer_getline it = {0};
+	int inside_fence = 0;
+	int is_prev_empty = 0;
+	for (const char *line; (line = arena_buffer_getline(s, src, &it));) {
+		if (is_fence(line)) {
+			if (!inside_fence && !is_prev_empty)
+				buffer_putc(dst, '\n');
+			inside_fence = !inside_fence;
+		}
+		buffer_printf(dst, "%s\n", line);
+		is_prev_empty = line[0] == '\0';
+	}
+	return dst;
+}
+
 static void
 html_markdown(Report_Format *format, const char *markdown, size_t markdown_length)
 {
 	markdown_length = trim_trailing_lines(markdown, markdown_length);
 	if (markdown_length == 0)
 		return;
+
+	arena_scope(format->arena.scratch, s);
+	const struct buffer *bf = markdown_separate_fences(&s, markdown, markdown_length);
+	markdown = buffer_get_ptr(bf);
+	markdown_length = buffer_get_len(bf);
 
 	const struct lowdown_opts opts = {
 		.type = LOWDOWN_HTML,
