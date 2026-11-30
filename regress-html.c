@@ -539,29 +539,15 @@ out:
 	return error;
 }
 
-int
-regress_html_parse(struct regress_html *r, const char *arch,
-    const char *robsddir)
+static int
+regress_html_parse_core(struct regress_html *r, const char *arch, struct invocation_state *is)
 {
-	const char *keepdir;
-	struct invocation_state *is;
 	const struct invocation_entry *entry;
-	int error = 0;
 	int ninvocations = 0;
 
-	arena_scope(r->arena.scratch, s);
-
-	keepdir = arena_sprintf(r->arena.eternal_scope, "%s/attic", robsddir);
-	is = invocation_alloc(robsddir, keepdir, &s, INVOCATION_SORT_ASC);
-	if (is == NULL) {
-		error = 1;
-		goto out;
-	}
 	while ((entry = invocation_walk(is)) != NULL) {
-		if (parse_invocation(r, arch, entry->path, entry->basename)) {
-			error = 1;
-			goto out;
-		}
+		if (parse_invocation(r, arch, entry->path, entry->basename))
+			return 1;
 
 		if (++ninvocations >= 2) {
 			uint64_t n = VECTOR_LENGTH(r->invocations);
@@ -579,7 +565,24 @@ regress_html_parse(struct regress_html *r, const char *arch,
 		VECTOR_SORT(suite->runs, run_cmp);
 	}
 
-out:
+	return 0;
+}
+
+int
+regress_html_parse(struct regress_html *r, const char *arch,
+    const char *robsddir)
+{
+	const char *keepdir;
+	struct invocation_state *is;
+	int error;
+
+	arena_scope(r->arena.scratch, s);
+
+	keepdir = arena_sprintf(r->arena.eternal_scope, "%s/attic", robsddir);
+	is = invocation_alloc(robsddir, keepdir, &s, INVOCATION_SORT_ASC);
+	if (is == NULL)
+		return 1;
+	error = regress_html_parse_core(r, arch, is);
 	invocation_free(is);
 	return error;
 }

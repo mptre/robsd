@@ -72,9 +72,10 @@ main(int argc, char *argv[])
 {
 	struct wait_context c = {0};
 	void *wait = NULL;
+	uint32_t before;
 	int waitall = 0;
 	int error = 0;
-	int ch;
+	int ch, done;
 
 	while ((ch = getopt(argc, argv, "a")) != -1) {
 		switch (ch) {
@@ -100,7 +101,7 @@ main(int argc, char *argv[])
 		goto out;
 	}
 
-	uint32_t before = pid_count(&c);
+	before = pid_count(&c);
 	wait = process_wait_setup(c.pids, &s);
 	if (wait == NULL) {
 		error = 1;
@@ -108,7 +109,7 @@ main(int argc, char *argv[])
 	}
 	/* The setup is allowed to wait for processes. Hence we could be done already when waiting
 	   for a single process. */
-	int done = before != pid_count(&c) && !waitall;
+	done = before != pid_count(&c) && !waitall;
 
 	while (!done && pid_count(&c) > 0) {
 		error = process_wait(wait, c.pids);
