@@ -257,9 +257,9 @@ step_timeout(struct step_context *c)
 
 	if (config_get_mode(c->config) == ROBSD_REGRESS) {
 		const char *name = arena_sprintf(&s, "regress-%s-timeout", c->step_name);
-		return config_value(c->config, name, integer, 0);
+		return (int)config_value(c->config, name, i64, 0);
 	} else {
-		return config_value(c->config, "timeout", integer, 0);
+		return (int)config_value(c->config, "timeout", i64, 0);
 	}
 }
 

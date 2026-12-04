@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <fnmatch.h>
 #include <glob.h>
+#include <inttypes.h>
 #include <pwd.h>
 #include <stdlib.h>
 #include <string.h>
@@ -260,7 +261,7 @@ config_find(struct config *cf, const char *name)
 		/* UNREACHABLE */
 
 	case INTEGER:
-		vadef.va_val.integer = gr->gr_default.i32;
+		vadef.va_val.i64 = gr->gr_default.i32;
 		break;
 
 	case STRING:
@@ -346,7 +347,7 @@ config_interpolate_lookup(const char *name, struct arena_scope *s, void *arg)
 		/* UNREACHABLE */
 
 	case INTEGER:
-		buffer_printf(bf, "%d", va->va_val.integer);
+		buffer_printf(bf, "%" PRId64, va->va_val.i64);
 		break;
 
 	case STRING:
@@ -772,7 +773,7 @@ config_parse_boolean(struct config *UNUSED(cf), struct lexer *lx,
 	if (!lexer_expect(lx, TOKEN_BOOLEAN, &tk))
 		return CONFIG_ERROR;
 	variable_value_init(val, INTEGER);
-	val->integer = !!tk->tk_int;
+	val->i64 = !!tk->tk_int;
 	return CONFIG_APPEND;
 }
 
@@ -894,7 +895,8 @@ config_parse_timeout(struct config *cf, struct lexer *lx,
 {
 	struct token *tk;
 	struct variable_value timeout;
-	int scalar = 0;
+	int32_t scalar = 0;
+	int32_t effective_timeout;
 
 	if (config_parse_integer(cf, lx, &timeout) == CONFIG_ERROR)
 		return CONFIG_ERROR;
@@ -912,13 +914,14 @@ config_parse_timeout(struct config *cf, struct lexer *lx,
 		return CONFIG_ERROR;
 	}
 
-	if (KS_i32_mul_overflow(scalar, timeout.integer, &timeout.integer)) {
+	if (timeout.i64 > INT32_MAX ||
+	    KS_i32_mul_overflow(scalar, (int32_t)timeout.i64, &effective_timeout)) {
 		lexer_error(lx, tk->tk_lno, "timeout too large");
 		return CONFIG_ERROR;
 	}
 
 	variable_value_init(val, INTEGER);
-	val->integer = timeout.integer;
+	val->i64 = effective_timeout;
 	return CONFIG_APPEND;
 }
 

@@ -242,7 +242,7 @@ is_regress_quiet(struct report_context *r, const char *name)
 	arena_scope(r->arena.scratch, s);
 
 	quiet = arena_sprintf(&s, "regress-%s-quiet", name);
-	return config_value(r->config, quiet, integer, 0) == 1;
+	return config_value(r->config, quiet, i64, 0) == 1;
 }
 
 static int
@@ -359,7 +359,7 @@ canvas_report_step_log(struct report_context *r, const struct step *step)
 
 	const struct variable_value *format = config_get_value(r->config,
 	    arena_sprintf(&s, "%s-format", step_get_field(step, "name")->str));
-	if (format && format->integer == REPORT_FORMAT_MARKDOWN)
+	if (format && format->i64 == REPORT_FORMAT_MARKDOWN)
 		report_format_markdown(r->format, buffer_get_ptr(bf), buffer_get_len(bf));
 	else
 		report_format_verbatim(r->format, buffer_get_ptr(bf), buffer_get_len(bf));

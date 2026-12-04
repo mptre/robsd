@@ -17,7 +17,6 @@ struct variable_value {
 		const char	 *str;
 		const char	**list;
 		int64_t		  i64;
-		int		  integer;
 	};
 };
 

@@ -146,7 +146,7 @@ config_parse_canvas_step(struct config *cf, struct lexer *lx,
 				struct variable_value report_format = {0};
 
 				variable_value_init(&report_format, INTEGER);
-				report_format.integer = REPORT_FORMAT_MARKDOWN;
+				report_format.i64 = REPORT_FORMAT_MARKDOWN;
 				config_append(cf, arena_sprintf(&s, "%s-format", name.str),
 				    &report_format);
 			} else {

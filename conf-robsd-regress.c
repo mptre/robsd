@@ -107,10 +107,10 @@ is_parallel(struct config *cf, const char *step_name)
 
 	arena_scope(cf->arena.scratch, s);
 
-	if (!config_value(cf, "parallel", integer, 1))
+	if (!config_value(cf, "parallel", i64, 1))
 		return 0;
 	name = regressname(step_name, "parallel", &s);
-	return config_value(cf, name, integer, 1);
+	return config_value(cf, name, i64, 1) != 0;
 }
 
 static struct config_step *
@@ -216,7 +216,7 @@ config_parse_regress(struct config *cf, struct lexer *lx,
 
 			name = regressname(path, "parallel", &s);
 			variable_value_init(&newval, INTEGER);
-			newval.integer = 0;
+			newval.i64 = 0;
 			config_append(cf, name, &newval);
 		} else if (lexer_if(lx, TOKEN_OBJ, &tk)) {
 			struct variable_value newval;
@@ -240,14 +240,14 @@ config_parse_regress(struct config *cf, struct lexer *lx,
 
 			name = regressname(path, "quiet", &s);
 			variable_value_init(&newval, INTEGER);
-			newval.integer = 1;
+			newval.i64 = 1;
 			config_append(cf, name, &newval);
 		} else if (lexer_if(lx, TOKEN_ROOT, &tk)) {
 			struct variable_value newval;
 
 			name = regressname(path, "root", &s);
 			variable_value_init(&newval, INTEGER);
-			newval.integer = 1;
+			newval.i64 = 1;
 			config_append(cf, name, &newval);
 		} else if (lexer_if(lx, TOKEN_TARGETS, &tk)) {
 			struct variable_value newval;
@@ -351,7 +351,7 @@ config_default_rdomain(struct config *cf, const char *UNUSED(name))
 	if (rdomain == RDOMAIN_MAX)
 		cf->interpolate.rdomain = rdomain = RDOMAIN_MIN;
 	variable_value_init(&va.va_val, INTEGER);
-	va.va_val.integer = rdomain;
+	va.va_val.i64 = rdomain;
 	return &va;
 }
 
