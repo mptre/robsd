@@ -66,8 +66,7 @@ process_wait_setup(struct process *p, struct arena_scope *s)
 	ARENA_VECTOR_INIT(s, changes, VECTOR_LENGTH(p));
 	for (uint64_t i = 0; i < VECTOR_LENGTH(p); i++) {
 		struct kevent *kev = ARENA_VECTOR_ALLOC(changes);
-		EV_SET(kev, UNSAFE_CAST(uintptr_t, p[i].pid),
-		    EVFILT_PROC, EV_ADD, NOTE_EXIT, 0, NULL);
+		EV_SET(kev, (uintptr_t)p[i].pid, EVFILT_PROC, EV_ADD, NOTE_EXIT, 0, NULL);
 	}
 
 	ARENA_VECTOR_INIT(s, kq->events, VECTOR_LENGTH(p));
