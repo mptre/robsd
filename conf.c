@@ -896,7 +896,7 @@ config_parse_timeout(struct config *cf, struct lexer *lx,
 	struct token *tk;
 	struct variable_value timeout;
 	int32_t scalar = 0;
-	int32_t effective_timeout;
+	int64_t effective_timeout;
 
 	if (config_parse_integer(cf, lx, &timeout) == CONFIG_ERROR)
 		return CONFIG_ERROR;
@@ -914,8 +914,8 @@ config_parse_timeout(struct config *cf, struct lexer *lx,
 		return CONFIG_ERROR;
 	}
 
-	if (timeout.i64 > INT32_MAX ||
-	    KS_i32_mul_overflow(scalar, (int32_t)timeout.i64, &effective_timeout)) {
+	if (KS_i64_mul_overflow(scalar, timeout.i64, &effective_timeout) ||
+	    effective_timeout > INT32_MAX) {
 		lexer_error(lx, tk->tk_lno, "timeout too large");
 		return CONFIG_ERROR;
 	}
