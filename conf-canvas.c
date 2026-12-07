@@ -231,6 +231,7 @@ config_default_canvas_arguments(struct config *cf, const char *name)
 		}
 	} else if (errno != ENOENT) {
 		warn("%s", path);
+		variable_value_clear(&arguments);
 		return NULL;
 	}
 
