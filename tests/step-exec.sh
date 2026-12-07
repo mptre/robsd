@@ -36,7 +36,7 @@ if testcase "canvas: arguments splice"; then
 	step "test" command { "sh" "${TSHDIR}/command.sh" "\${@}" }
 	EOF
 	echo "${_builddir}" >"${TSHDIR}/.running"
-	cat <<-'EOF' >>"${TSHDIR}/command.sh"
+	cat <<-'EOF' >"${TSHDIR}/command.sh"
 	echo $#
 	for _a; do echo $_a; done
 	EOF
@@ -60,7 +60,7 @@ if testcase "canvas: arguments empty"; then
 	step "test" command { "sh" "${TSHDIR}/command.sh" "\${@}" }
 	EOF
 	echo "${_builddir}" >"${TSHDIR}/.running"
-	cat <<-'EOF' >>"${TSHDIR}/command.sh"
+	cat <<-'EOF' >"${TSHDIR}/command.sh"
 	echo $#
 	for _a; do echo "<${_a}>"; done
 	EOF
@@ -84,7 +84,7 @@ if testcase "canvas: arguments interpolation"; then
 	step "test" command { "sh" "${TSHDIR}/command.sh" "prefix \${@} suffix" }
 	EOF
 	echo "${_builddir}" >"${TSHDIR}/.running"
-	cat <<-'EOF' >>"${TSHDIR}/command.sh"
+	cat <<-'EOF' >"${TSHDIR}/command.sh"
 	echo $# $@
 	EOF
 	printf 'a\0b\0c\0' >"${_builddir}/arguments"
@@ -104,7 +104,7 @@ if testcase "canvas: arguments absent"; then
 	step "test" command { "sh" "${TSHDIR}/command.sh" "\${@}" }
 	EOF
 	echo "${_builddir}" >"${TSHDIR}/.running"
-	cat <<-'EOF' >>"${TSHDIR}/command.sh"
+	cat <<-'EOF' >"${TSHDIR}/command.sh"
 	echo $# $@
 	EOF
 
