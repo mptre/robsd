@@ -1,5 +1,3 @@
-portable no
-
 . "${EXECDIR}/util-regress.sh"
 
 _builddir="${TSHDIR}/2024-10-19.1"
