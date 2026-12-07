@@ -473,6 +473,20 @@ config_default_get_steps(struct config *cf, struct arena_scope *s)
 	return steps.v;
 }
 
+static int
+config_splice_arguments(struct config *cf, struct variable_value *command, const char *needle)
+{
+	if (strcmp(needle, "${@}") != 0)
+		return 0;
+
+	const struct variable_value *arguments = config_get_value(cf, "@");
+	if (!arguments)
+		return 0;
+	for (uint64_t i = 0; i < VECTOR_LENGTH(arguments->list); i++)
+		variable_value_append(command, arguments->list[i]);
+	return 1;
+}
+
 const struct config_step *
 config_get_steps(struct config *cf, unsigned int flags, struct arena_scope *s)
 {
@@ -492,9 +506,10 @@ config_get_steps(struct config *cf, unsigned int flags, struct arena_scope *s)
 		/* Interpolate all command arguments. */
 		variable_value_init(&newval, LIST);
 		for (j = 0; j < VECTOR_LENGTH(val->list); j++) {
-			const char *arg;
+			if (config_splice_arguments(cf, &newval, val->list[j]))
+				continue;
 
-			arg = config_interpolate_str(cf, val->list[j]);
+			const char *arg = config_interpolate_str(cf, val->list[j]);
 			if (arg == NULL) {
 				error = 1;
 				goto out;

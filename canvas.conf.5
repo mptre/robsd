@@ -34,6 +34,13 @@ are recognized:
 .Bl -tag -width Ds
 .It Ic command No { Do Ar argument Dc Ar ... No }
 Command to execute.
+An
+.Ar argument
+consisting solely of
+.Dq \(Do Ns Brq \(at
+expands to all arguments passed to
+.Xr canvas 1 ,
+one argument each and without further interpolation.
 .It Ic format Dq Ar format
 Format of the step output, only honored when generating
 .Pa report.html .

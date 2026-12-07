@@ -11,6 +11,7 @@
 .Op Fl c Ar comment
 .Op Fl s Ar step
 .Op Fl t Ar tag
+.Op Ar argument ...
 .Nm
 .Op Fl d
 .Fl r Ar path
@@ -34,6 +35,10 @@ The directory contains the entries as follows.
 In addition, each executed step has a corresponding log file in the same
 directory.
 .Bl -tag -width robsd.log
+.It Pa arguments
+All given
+.Ar argument ,
+separated with NUL-terminator.
 .It Pa comment
 File used to annotate the invocation which is included in
 .Pa report .
@@ -97,6 +102,9 @@ May be given multiple times.
 Arbitrary tag used to annotate the invocation which is included in
 .Pa report .
 May be given multiple times.
+.It Ar argument
+Arbitrary argument accessible in the configuration, see
+.Xr canvas.conf 5 .
 .El
 .Sh DIAGNOSTICS
 .Ex -std

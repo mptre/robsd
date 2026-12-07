@@ -1,24 +1,31 @@
 #include "config.h"
 #include <err.h>
+#include <errno.h>
 #include <stdint.h>
 #include <string.h>
+#include "libks/arena-buffer.h"
 #include "libks/arena.h"
+#include "libks/buffer.h"
 #include "libks/compiler.h"
 #include "libks/vector.h"
 #include "conf-priv.h"
 #include "conf-token.h"
 #include "conf.h"
+#include "interpolate.h"
 #include "lexer.h"
 #include "report.h"
 #include "token.h"
 #include "variable-value.h"
 
-static int	config_parse_canvas_directory(struct config *,
+static int		 config_parse_canvas_directory(struct config *,
     struct lexer *, struct variable_value *);
-static int	config_parse_canvas_step(struct config *,
+static int		 config_parse_canvas_step(struct config *,
     struct lexer *, struct variable_value *);
+static struct variable	*config_default_canvas_arguments(struct config *, const char *);
 
 static const struct grammar canvas_grammar[] = {
+	{ "@",			LIST,		NULL,				FUN,		{ D_FUN(config_default_canvas_arguments) } },
+	{ "arguments-path",	STRING,		NULL,				0,		{ "${builddir}/arguments" } },
 	{ "canvas-dir",		STRING,		config_parse_canvas_directory,	REQ,		{ NULL } },
 	{ "canvas-name",	STRING,		config_parse_string,		REQ,		{ NULL } },
 	{ "env",		LIST,		config_parse_list,		0,		{ NULL } },
@@ -188,4 +195,44 @@ config_parse_canvas_step(struct config *cf, struct lexer *lx,
 err:
 	variable_value_clear(&command);
 	return CONFIG_ERROR;
+}
+
+static struct variable *
+config_default_canvas_arguments(struct config *cf, const char *name)
+{
+	const char *path = interpolate_str("${arguments-path}",
+	    &(struct interpolate_arg){
+		.lookup = config_interpolate_lookup,
+		.arg = cf,
+		.eternal = cf->arena.eternal_scope,
+		.scratch = cf->arena.scratch,
+	});
+	if (path == NULL)
+		return NULL;
+
+	arena_scope(cf->arena.scratch, s);
+
+	struct variable_value arguments;
+	variable_value_init(&arguments, LIST);
+	const struct buffer *bf = arena_buffer_read(&s, path);
+	if (bf != NULL) {
+		const char *raw = buffer_get_ptr(bf);
+		size_t raw_length = buffer_get_len(bf);
+		while (raw_length > 0) {
+			const char *nul = memchr(raw, '\0', raw_length);
+			size_t length = nul != NULL ? (size_t)(nul - raw) : raw_length;
+
+			variable_value_append(&arguments,
+			    arena_strndup(cf->arena.eternal_scope, raw, length));
+			if (nul == NULL)
+				break;
+			raw += length + 1;
+			raw_length -= length + 1;
+		}
+	} else if (errno != ENOENT) {
+		warn("%s", path);
+		return NULL;
+	}
+
+	return config_append(cf, name, &arguments);
 }

@@ -61,3 +61,28 @@ if testcase "skip"; then
 		fail "expected second to be skipped"
 	fi
 fi
+
+if testcase "arguments"; then
+	robsd_config -c - <<-EOF
+	canvas-dir "${CANVASDIR}"
+	step "test" command { "sh" "${TSHDIR}/test.sh" "\${@}" }
+	EOF
+	cat <<-'EOF' >"${TSHDIR}/test.sh"
+	echo $#
+	for _a; do echo $_a; done
+	EOF
+
+	if ! sh "${CANVAS}" -d -C "${ROBSDCONF}" "a a" "b b" "c c" >"${TMP1}" 2>&1; then
+		fail - "expected exit zero" <"${TMP1}"
+	fi
+
+	_builddir="$(find "${ROBSDDIR}" -mindepth 1 -maxdepth 1 -type d)"
+	_steps="$(step_path "${_builddir}")"
+	step_eval -n test "${_steps}"
+	assert_file - "${_builddir}/$(step_value log)" <<-EOF
+	3
+	a a
+	b b
+	c c
+	EOF
+fi

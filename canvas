@@ -11,6 +11,7 @@ usage() {
 	[-r path]
 	[-s step]
 	[-t tag]
+	[argument ...]
 	EOF
 	exit 1
 }
@@ -39,8 +40,8 @@ while getopts "dC:c:r:s:t:" opt; do
 	esac
 done
 shift $((OPTIND - 1))
-[ $# -ne 0 ] && usage
 [ -n "${ROBSDCONF:-}" ] || usage
+[ -n "${BUILDDIR:-}" ] && [ $# -ne 0 ] && usage
 
 config_load <<'EOF'
 ROBSDDIR="${robsddir}"
@@ -64,6 +65,8 @@ info "using directory ${BUILDDIR} at step ${_step}"
 lock_acquire "${ROBSDDIR}" "${BUILDDIR}"
 
 if [ "${_step}" -eq 1 ]; then
+	[ $# -gt 0 ] && printf '%s\0' "$@" >"$(config_value arguments-path)"
+
 	if [ -n "${_comment}" ]; then
 		cat "${_comment}" >"$(config_value comment-path)"
 	fi
