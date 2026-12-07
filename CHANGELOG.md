@@ -36,6 +36,11 @@
   (f80583c67518, f05f8ee96939, 2ec0c3ebc3d4)
   (Anton Lindqvist)
 
+- canvas: Add support for passing arbitrary arguments accessible in the
+  configuration.
+  (015ac184c8bc)
+  (Anton Lindqvist)
+
 # 21.1.0 - 2026-05-07
 
 ## News
