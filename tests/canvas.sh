@@ -72,7 +72,7 @@ if testcase "arguments"; then
 	for _a; do echo $_a; done
 	EOF
 
-	if ! sh "${CANVAS}" -d -C "${ROBSDCONF}" "a a" "b b" "c c" >"${TMP1}" 2>&1; then
+	if ! sh "${CANVAS}" -d -C "${ROBSDCONF}" -- "a a" "b b" "c c" >"${TMP1}" 2>&1; then
 		fail - "expected exit zero" <"${TMP1}"
 	fi
 
